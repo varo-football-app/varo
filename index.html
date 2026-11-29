@@ -401,7 +401,7 @@ return sortMatches(normalizeScoreboard(await get(B+'/site/v2/sports/soccer/'+s+'
 async function newsOf(s){
 const dm = await domNews(), wd = await worldNews();
 if(s==='egypt-players'||(lgOf(s)&&lgOf(s).src)) return [...dm, ...wd];
-return wd;}
+if(s==='eng.1'){const o=[];for(let i=0;i<Math.max(dm.length,wd.length);i++){if(dm[i])o.push(dm[i]);if(wd[i])o.push(wd[i])}return o}return wd;}
 async function standingsOf(s){const l=lgOf(s);if(!l)throw new Error('bad');
 if(l.src==='tm')return [{name:'',rows:await tmTable(l.tm)}];
 if(l.src==='tsdb'){try{return [{name:'',rows:await tmTable()}];}catch(e){}const r=normalizeTsdbTable(await get(TS+'lookuptable.php?l='+l.tsdbId+'&s=2026-2027'));return r.length?[{name:'',rows:r,partial:1}]:[];}
