@@ -169,7 +169,7 @@ cand = [c for c in cand if c.get("ts") and c["ts"] >= _cut]
 LU_RE = re.compile(r"قائمة|تشكيل|starting|line-?up|squad|team news|matchday squad|bench|دكة", re.I)
 MD_RE = re.compile(r"(اليوم|الليلة|مساء|tonight|today|LIVE).{0,80}(مواجه|يواجه|يلتقي|مباراة|vs\b| v )|(مواجه|يواجه|يلتقي|vs\b).{0,80}(اليوم|الليلة|مساء|tonight|today)", re.I)
 def _stale(c):
-    t = c["src_title"] + " " + (c.get("text") or "")[:300]
+    t = c["src_title"] + " " + ((c.get("text") or "")[:300] if re.search(r"مساء اليوم|الليلة|tonight", (c.get("text") or "")[:300]) else "")
     age = (_dt.datetime.utcnow() - _dt.datetime.strptime(c["ts"], "%Y-%m-%dT%H:%M:%SZ")).total_seconds() / 3600
     if LU_RE.search(c["src_title"]) and age > 1.5: return True
     if MD_RE.search(t) and age > 3: return True
@@ -185,6 +185,18 @@ for c in cand:
     if r["t"] in seen_t: continue
     seen_t.add(r["t"])
     res[c["grp"]].append({"id": c["id"], "title": r["t"], "body": r["b"], "image": c["image"], "source": c["source"], "cat": c.get("cat", ""), "ts": c["ts"]})
+try:
+    _o = json.load(open("news.json", encoding="utf-8"))
+    for _g in ("egypt", "world"):
+        _have = {x["id"] for x in res[_g]} | {x["title"] for x in res[_g]}
+        for x in _o.get(_g, []):
+            if x["id"] in _have or x["title"] in _have or not x.get("ts") or x["ts"] < _cut or IL_RE.search(x["title"] + " " + x["body"]): continue
+            _c = {"src_title": x["title"], "text": "", "ts": x["ts"]}
+            if _stale(_c): continue
+            res[_g].append(x)
+        res[_g].sort(key=lambda x: x["ts"], reverse=True)
+except Exception as e:
+    print("keep-old failed", e, file=sys.stderr)
 res["egypt"] = res["egypt"][:30]; res["world"] = res["world"][:50]
 json.dump(cand, open("cand.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 try:
