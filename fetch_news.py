@@ -166,6 +166,15 @@ cand = [c for c in cand if not RES_RE.search(c['src_title'])]
 cand = [c for c in cand if not IL_RE.search(c['src_title'] + ' ' + c['text'])]
 _cut = (_dt.datetime.utcnow() - _dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
 cand = [c for c in cand if c.get("ts") and c["ts"] >= _cut]
+LU_RE = re.compile(r"قائمة|تشكيل|starting|line-?up|squad|team news|matchday squad|bench|دكة", re.I)
+MD_RE = re.compile(r"(اليوم|الليلة|مساء|tonight|today|LIVE).{0,80}(مواجه|يواجه|يلتقي|مباراة|vs\b| v )|(مواجه|يواجه|يلتقي|vs\b).{0,80}(اليوم|الليلة|مساء|tonight|today)", re.I)
+def _stale(c):
+    t = c["src_title"] + " " + (c.get("text") or "")[:300]
+    age = (_dt.datetime.utcnow() - _dt.datetime.strptime(c["ts"], "%Y-%m-%dT%H:%M:%SZ")).total_seconds() / 3600
+    if LU_RE.search(c["src_title"]) and age > 1.5: return True
+    if MD_RE.search(t) and age > 3: return True
+    return False
+cand = [c for c in cand if not _stale(c)]
 cand.sort(key=lambda c: c["ts"], reverse=True)
 rw = json.load(open("rewrites.json", encoding="utf-8")) if os.path.exists("rewrites.json") else {}
 res = {"egypt": [], "world": [], "arab": []}
