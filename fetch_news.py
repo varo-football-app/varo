@@ -36,7 +36,7 @@ def items(url, src, kind):
         if kind == "youm7" and re.search(r"الجودو|السلة|كرة اليد|الطائرة|السباحة|التنس|الإسكواش|الاسكواش|المصارعة|الجمباز|الملاكمة|الكاراتيه|التايكوندو|الفروسية|رفع الأثقال|الشطرنج|الأولمبية", title + " " + summ):
             continue
         if title and link and img.startswith("http"):
-            out.append({"id": "n" + hashlib.md5(link.encode()).hexdigest()[:12], "title": title, "summary": summ[:400], "image": img, "url": link, "source": src, "cat": clean(it.findtext("category")), "ts": pubts(it.findtext("pubDate"))})
+            out.append({"id": "n" + hashlib.md5(link.encode()).hexdigest()[:12], "title": title, "summary": summ[:400], "image": img, "url": link, "source": src, "cat": clean(it.findtext("category")), "ts": pubts(it.findtext("pubDate")) or arts(it.findtext("pubDate"))})
     print(src, len(out), file=sys.stderr)
     return out
 def dedupe(l):
@@ -117,6 +117,34 @@ def sky():
         out.append({"id": "s" + hashlib.md5(l.encode()).hexdigest()[:10], "src_title": t, "text": d, "image": img, "source": "Sky Sports", "grp": "world", "ts": pubts(it.findtext("pubDate"))})
     print("sky", len(out), file=sys.stderr)
     return out
+
+AM = {"يناير":1,"فبراير":2,"مارس":3,"أبريل":4,"ابريل":4,"مايو":5,"يونيو":6,"يوليو":7,"أغسطس":8,"اغسطس":8,"سبتمبر":9,"أكتوبر":10,"اكتوبر":10,"نوفمبر":11,"ديسمبر":12}
+def arts(v):
+    m = re.search(r"(\d+)\s+(\S+)\s+(\d{4})\s+(\d+):(\d+)\s*(ص|م)", v or "")
+    if not m or m.group(2) not in AM: return ""
+    h = int(m.group(4)) % 12 + (12 if m.group(6) == "م" else 0)
+    d = _dt.datetime(int(m.group(3)), AM[m.group(2)], int(m.group(1)), h, int(m.group(5))) - _dt.timedelta(hours=2)
+    return d.strftime("%Y-%m-%dT%H:%M:%SZ")
+def gen(url, src, grp, pref, cat=""):
+    out = []
+    try:
+        t = get(url).strip()
+        t = t.split("</rss>")[0] + "</rss>"
+        root = ET.fromstring(t)
+    except Exception as e:
+        print("FAIL", src, url, e, file=sys.stderr); return out
+    for it in root.iter("item"):
+        ti = clean(it.findtext("title")); l = (it.findtext("link") or "").strip(); d = clean((it.findtext("description") or "").split("المصدر")[0])
+        img = ""
+        enc = it.find("enclosure")
+        if enc is not None and enc.get("url"): img = enc.get("url")
+        for e in it:
+            if e.tag.endswith("thumbnail") and e.get("url"): img = e.get("url")
+        img = re.sub(r"/standard/\d+/", "/standard/800/", img)
+        if not (ti and l and img.startswith("http")) or re.search(r"Predictions|Q&A|quiz|podcast|live:|Live:|LIVE|Watch:|Highlights", ti): continue
+        out.append({"id": pref + hashlib.md5(l.encode()).hexdigest()[:10], "src_title": ti, "text": d[:600], "image": img, "source": src, "cat": cat, "grp": grp, "ts": pubts(it.findtext("pubDate")) or arts(it.findtext("pubDate"))})
+    print(src, len(out), file=sys.stderr)
+    return out
 ah = ahly(); zm = items("https://www.zamaleksc.com/feed.xml", "نادي الزمالك (الموقع الرسمي)", "zamalek")
 IL_RE = re.compile(r'hapoel|maccabi|beitar|israel|sakhnin|هبوعيل|هابويل|مكابي|ميكابي|بيتار|إسرائيل|اسرائيل|سخنين', re.I)
 cand = []
@@ -128,9 +156,12 @@ for x in mix(ah[:12], zm[:20]):
 for x in espn()[:120]:
     x["grp"] = "world"; cand.append(x)
 cand += sky()
+for _u, _s, _g, _p in [("https://www.skysports.com/rss/12040", "Sky Sports", "world", "s"), ("https://www.skysports.com/rss/12691", "Sky Sports", "world", "s"), ("https://www.skysports.com/rss/12098", "Sky Sports", "world", "s"), ("https://feeds.bbci.co.uk/sport/football/rss.xml", "BBC Sport", "world", "b"), ("https://feeds.bbci.co.uk/sport/tennis/rss.xml", "BBC Sport", "world", "b"), ("https://feeds.bbci.co.uk/sport/basketball/rss.xml", "BBC Sport", "world", "b"), ("https://www.youm7.com/rss/SectionRss?SectionID=298", "اليوم السابع", "egypt", "y"), ("https://www.youm7.com/rss/SectionRss?SectionID=97", "اليوم السابع", "egypt", "y")]:
+    cand += gen(_u, _s, _g, _p)
 if len(cand) < 5:
     print("too few candidates, keeping old file", file=sys.stderr); sys.exit(0)
 RES_RE = re.compile(r"\b(beat|beats|win over|wins|win for|first win|heavy win|cruise|rally to|comeback win|draw|draws|held|defeat|thrash|stun|stuns|hit .* past|straight win|victory)\b|يتغلب|يهزم|يفوز|فوز|يتعادل|تعادل|يكتسح|يحسم|يقلب|يخسر|هزيمة|يتأهل|يتأهلن|يحصد|ذهبيات|ذهبية|قلب|يقود عودة", re.I)
+cand = dedupe2(cand)
 cand = [c for c in cand if not RES_RE.search(c['src_title'])]
 cand = [c for c in cand if not IL_RE.search(c['src_title'] + ' ' + c['text'])]
 _cut = (_dt.datetime.utcnow() - _dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -145,7 +176,7 @@ for c in cand:
     if r["t"] in seen_t: continue
     seen_t.add(r["t"])
     res[c["grp"]].append({"id": c["id"], "title": r["t"], "body": r["b"], "image": c["image"], "source": c["source"], "cat": c.get("cat", ""), "ts": c["ts"]})
-res["egypt"] = res["egypt"][:15]; res["world"] = res["world"][:22]
+res["egypt"] = res["egypt"][:30]; res["world"] = res["world"][:50]
 json.dump(cand, open("cand.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 try:
     old = json.load(open("news.json", encoding="utf-8")); old.pop("updated", None)
