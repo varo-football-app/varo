@@ -116,7 +116,7 @@ VX.m=async function(s,q){
   var d=String(q),iso=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
   var rs=await Promise.all([dm(cf[0],iso),teams()]);
   var now=Date.now();
-  return sortMatches((rs[0]||[]).map(function(e){return norm(e,s,rs[1],now)}));
+  return sortMatches((rs[0]||[]).filter(function(e){return !e.championshipId||e.championshipId===cf[1]}).map(function(e){return norm(e,s,rs[1],now)}));
  }catch(e){return []}
 };
 VX.s=async function(s){
