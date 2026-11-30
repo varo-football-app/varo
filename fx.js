@@ -109,27 +109,23 @@ function norm(e,lg,logos,now){
   home:{name:e.homeTeamName,logo:logos[e.homeTeamId]||'',score:played?Number(e.homeScore):null,id:e.homeTeamId,so:hp!=null&&ap!=null?Number(hp):null},
   away:{name:e.awayTeamName,logo:logos[e.awayTeamId]||'',score:played?Number(e.awayScore):null,id:e.awayTeamId,so:hp!=null&&ap!=null?Number(ap):null},goals:[]};
 }
-var om,os;function inst(){if(om)return;om=matchesOf;os=standingsOf;
-matchesOf=async function(s,q){
- if(s!=='egy.lc'||!q)return om.apply(this,arguments);
+window.VX={};
+VX.m=async function(s,q){
+ if(s!=='egy.lc'||!q)return null;
  try{
   var d=String(q),iso=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
   var rs=await Promise.all([dm(iso),teams()]);
   var now=Date.now();
   return sortMatches((rs[0]||[]).map(function(e){return norm(e,s,rs[1],now)}));
- }catch(e){
-  var all=await om.call(this,s);return all.filter(function(m){return sameDay(m.date,new Date(String(q).slice(0,4),+String(q).slice(4,6)-1,+String(q).slice(6,8),12))})
- }
+ }catch(e){return []}
 };
-standingsOf=async function(s){
- if(s!=='egy.lc')return os.apply(this,arguments);
+VX.s=async function(s){
+ if(s!=='egy.lc')return null;
  var rs=await Promise.all([fetch(EP+'Auth/'+CH+'/standing').then(function(r){return r.json()}),teams()]);
  var g={},ord=[];(rs[0]||[]).forEach(function(r){var k=r.groupName||'';if(!g[k]){g[k]=[];ord.push([r.groupId||0,k])}g[k].push({tid:r.teamId,team:r.teamName,logo:rs[1][r.teamId]||'',rank:r.rank,played:(r.playedHome||0)+(r.playedAway||0),won:r.wins,drawn:r.draws,lost:r.loses,gd:(r.goalsScored||0)-(r.goalsConceded||0),points:r.points})});
  ord.sort(function(a,b){return a[0]-b[0]});
  return ord.map(function(o){return {name:o[1],rows:g[o[1]].sort(function(a,b){return a.rank-b.rank})}});
 };
-}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inst);else inst();
 function tag(){document.querySelectorAll('#main *').forEach(function(e){if(!e.children.length&&e.textContent.trim()==='كأس عاصمة مصر'&&!e.dataset.tv&&e.closest('#list,#main')){e.dataset.tv=1;e.insertAdjacentHTML('beforeend','<span style="opacity:.75;font-weight:600"> \u00b7 \u062a\u064f\u0630\u0627\u0639 \u0639\u0644\u0649 ON Sport</span>')}})}
 new MutationObserver(function(){tag()}).observe(document.documentElement,{childList:true,subtree:true});
 })();
