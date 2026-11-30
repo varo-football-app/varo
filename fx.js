@@ -94,10 +94,10 @@ document.addEventListener('click',function(e){var t=e.target;if(t.closest&&(t.cl
 })();
 
 ;(function(){
-var EP='https://egypl-api.azurewebsites.net/',LIB='https://library.egyptianproleague.com/',CUP=3,CH=1673;
+var EP='https://egypl-api.azurewebsites.net/',LIB='https://library.egyptianproleague.com/',CF={'egy.lc':[3,1673],'egy.1':[1,1667]};
 var tm=null,dc={};
-function dm(iso,n){var c=dc[iso];if(c&&Date.now()-c.t<45000)return c.p;var p=fetch(EP+'Auth/'+CUP+'/matches/'+iso).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){if((n||0)<2){return new Promise(function(r){setTimeout(r,700)}).then(function(){delete dc[iso];return dm(iso,(n||0)+1)})}throw e});dc[iso]={t:Date.now(),p:p};return p}
-function pre(){try{teams();var n=Date.now();[0,1,-1].forEach(function(d){var x=new Date(n+d*864e5+72e5);dm(x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0')+'-'+String(x.getUTCDate()).padStart(2,'0'))})}catch(e){}}
+function dm(cp,iso,n){var k=cp+iso,c=dc[k];if(c&&Date.now()-c.t<8000)return c.p;var p=fetch(EP+'Auth/'+cp+'/matches/'+iso).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){if((n||0)<2){return new Promise(function(r){setTimeout(r,700)}).then(function(){delete dc[k];return dm(cp,iso,(n||0)+1)})}throw e});dc[k]={t:Date.now(),p:p};return p}
+function pre(){try{teams();var n=Date.now();[0,1,-1].forEach(function(d){var x=new Date(n+d*864e5+72e5);var i=x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0')+'-'+String(x.getUTCDate()).padStart(2,'0');dm(3,i);dm(1,i)})}catch(e){}}
 pre();
 function teams(){return tm||(tm=fetch(EP+'Teams?PageSize=40').then(function(r){return r.json()}).then(function(j){var m={};(j.items||[]).forEach(function(t){m[t.externalId]=t.logo?LIB+t.logo:''});return m}).catch(function(){tm=null;return {}}))}
 function mins(h,now){var st=h.currentMatchStatus||{},id=st.matchStatusId,t=Date.parse((st.startAt||'')+'Z');if(!t)return '';var d=Math.max(0,Math.floor((now-t)/6e4));if(id===3)return Math.min(d+1,45)+"'";if(id===5)return (45+Math.min(d+1,45))+"'";if(id===4)return 'HT';return ''}
@@ -111,21 +111,23 @@ function norm(e,lg,logos,now){
 }
 window.VX={};
 VX.m=async function(s,q){
- if(s!=='egy.lc'||!q)return null;
+ var cf=CF[s];if(!cf||!q)return null;
  try{
   var d=String(q),iso=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
-  var rs=await Promise.all([dm(iso),teams()]);
+  var rs=await Promise.all([dm(cf[0],iso),teams()]);
   var now=Date.now();
   return sortMatches((rs[0]||[]).map(function(e){return norm(e,s,rs[1],now)}));
  }catch(e){return []}
 };
 VX.s=async function(s){
- if(s!=='egy.lc')return null;
- var rs=await Promise.all([fetch(EP+'Auth/'+CH+'/standing').then(function(r){return r.json()}),teams()]);
+ var cf=CF[s];if(!cf)return null;
+ var rs=await Promise.all([fetch(EP+'Auth/'+cf[1]+'/standing').then(function(r){return r.json()}),teams()]);
  var g={},ord=[];(rs[0]||[]).forEach(function(r){var k=r.groupName||'';if(!g[k]){g[k]=[];ord.push([r.groupId||0,k])}g[k].push({tid:r.teamId,team:r.teamName,logo:rs[1][r.teamId]||'',rank:r.rank,played:(r.playedHome||0)+(r.playedAway||0),won:r.wins,drawn:r.draws,lost:r.loses,gd:(r.goalsScored||0)-(r.goalsConceded||0),points:r.points})});
  ord.sort(function(a,b){return a[0]-b[0]});
  return ord.map(function(o){return {name:o[1],rows:g[o[1]].sort(function(a,b){return a.rank-b.rank})}});
 };
+var NM={"Egypt": "مصر", "Colombia": "كولومبيا", "Australia": "أستراليا", "Senegal": "السنغال", "Mali": "مالي", "Dominican Rep": "جمهورية الدومينيكان", "South Korea": "كوريا الجنوبية", "Japan": "اليابان", "Serbia": "صربيا", "China": "الصين", "Greece": "اليونان", "Ecuador": "الإكوادور", "France": "فرنسا", "Uganda": "أوغندا", "Venezuela": "فنزويلا", "Algeria": "الجزائر", "Morocco": "المغرب", "Tunisia": "تونس", "Brazil": "البرازيل", "Argentina": "الأرجنتين", "Spain": "إسبانيا", "Germany": "ألمانيا", "Italy": "إيطاليا", "England": "إنجلترا", "Portugal": "البرتغال", "Netherlands": "هولندا", "Belgium": "بلجيكا", "Croatia": "كرواتيا", "USA": "الولايات المتحدة", "United States": "الولايات المتحدة", "Mexico": "المكسيك", "Saudi Arabia": "السعودية", "Qatar": "قطر", "UAE": "الإمارات", "Iraq": "العراق", "Jordan": "الأردن", "Nigeria": "نيجيريا", "Ghana": "غانا", "Cameroon": "الكاميرون", "Ivory Coast": "ساحل العاج", "South Africa": "جنوب أفريقيا", "Uruguay": "أوروغواي", "Paraguay": "باراغواي", "Chile": "تشيلي", "Peru": "بيرو", "Bolivia": "بوليفيا", "Canada": "كندا", "Panama": "بنما", "Costa Rica": "كوستاريكا", "Honduras": "هندوراس", "Jamaica": "جامايكا", "Haiti": "هايتي", "Uzbekistan": "أوزبكستان", "Iran": "إيران", "Indonesia": "إندونيسيا", "New Zealand": "نيوزيلندا", "Burkina Faso": "بوركينا فاسو", "Zambia": "زامبيا", "Poland": "بولندا", "Switzerland": "سويسرا", "Austria": "النمسا", "Denmark": "الدنمارك", "Sweden": "السويد", "Norway": "النرويج", "Turkey": "تركيا", "Ukraine": "أوكرانيا", "Czechia": "التشيك", "Scotland": "اسكتلندا", "Wales": "ويلز", "Libya": "ليبيا", "Sudan": "السودان", "Kenya": "كينيا", "Tanzania": "تنزانيا", "Angola": "أنغولا", "Congo DR": "الكونغو الديمقراطية", "Gabon": "الغابون", "Guinea": "غينيا", "Syria": "سوريا", "Palestine": "فلسطين", "Kuwait": "الكويت", "Oman": "عُمان", "Bahrain": "البحرين", "Lebanon": "لبنان", "Yemen": "اليمن"};
+function tnm(){document.querySelectorAll('.m .t span').forEach(function(e){if(e.children.length)return;var k=e.textContent.trim();if(NM[k]&&!e.dataset.nm){e.dataset.nm=1;e.textContent=NM[k]}})}
 function tag(){document.querySelectorAll('#main *').forEach(function(e){if(!e.children.length&&e.textContent.trim()==='كأس عاصمة مصر'&&!e.dataset.tv&&e.closest('#list,#main')){e.dataset.tv=1;e.insertAdjacentHTML('beforeend','<span style="opacity:.75;font-weight:600"> \u00b7 \u062a\u064f\u0630\u0627\u0639 \u0639\u0644\u0649 ON Sport</span>')}})}
-new MutationObserver(function(){tag()}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(function(){tag();tnm()}).observe(document.documentElement,{childList:true,subtree:true});
 })();
