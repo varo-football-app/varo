@@ -92,3 +92,39 @@ function open(){
 }
 document.addEventListener('click',function(e){var t=e.target;if(t.closest&&(t.closest('.dpl')||t.id==='dpk')){e.preventDefault();e.stopPropagation();open()}},true);
 })();
+
+;(function(){
+var EP='https://egypl-api.azurewebsites.net/',LIB='https://library.egyptianproleague.com/',CUP=3,CH=1673;
+var tm=null;
+function teams(){return tm||(tm=fetch(EP+'Teams?PageSize=40').then(function(r){return r.json()}).then(function(j){var m={};(j.items||[]).forEach(function(t){m[t.externalId]=t.logo?LIB+t.logo:''});return m}).catch(function(){tm=null;return {}}))}
+function mins(h,now){var st=h.currentMatchStatus||{},id=st.matchStatusId,t=Date.parse((st.startAt||'')+'Z');if(!t)return '';var d=Math.max(0,Math.floor((now-t)/6e4));if(id===3)return Math.min(d+1,45)+"'";if(id===5)return (45+Math.min(d+1,45))+"'";if(id===4)return 'HT';return ''}
+function norm(e,lg,logos,now){
+ var st=e.currentMatchStatus||{},ind=st.matchStatusIndicatorId,status=ind===3?'finished':ind===2?'live':'upcoming';
+ var played=status!=='upcoming'&&e.homeScore!=null;
+ var hp=e.homePenaltyScore,ap=e.awayPenaltyScore;
+ return {id:'epl'+e.id,league:lg,date:e.date+'Z',status:status,clock:status==='live'?mins(e,now):'',detail:st.matchStatusName||'',
+  home:{name:e.homeTeamName,logo:logos[e.homeTeamId]||'',score:played?Number(e.homeScore):null,id:e.homeTeamId,so:hp!=null&&ap!=null?Number(hp):null},
+  away:{name:e.awayTeamName,logo:logos[e.awayTeamId]||'',score:played?Number(e.awayScore):null,id:e.awayTeamId,so:hp!=null&&ap!=null?Number(ap):null},goals:[]};
+}
+var om=matchesOf,os=standingsOf;
+matchesOf=async function(s,q){
+ if(s!=='egy.lc'||!q)return om.apply(this,arguments);
+ try{
+  var d=String(q),iso=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
+  var rs=await Promise.all([fetch(EP+'Auth/'+CUP+'/matches/'+iso).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),teams()]);
+  var now=Date.now();
+  return sortMatches((rs[0]||[]).map(function(e){return norm(e,s,rs[1],now)}));
+ }catch(e){
+  var all=await om.call(this,s);return all.filter(function(m){return sameDay(m.date,new Date(String(q).slice(0,4),+String(q).slice(4,6)-1,+String(q).slice(6,8),12))})
+ }
+};
+standingsOf=async function(s){
+ if(s!=='egy.lc')return os.apply(this,arguments);
+ var rs=await Promise.all([fetch(EP+'Auth/'+CH+'/standing').then(function(r){return r.json()}),teams()]);
+ var g={},ord=[];(rs[0]||[]).forEach(function(r){var k=r.groupName||'';if(!g[k]){g[k]=[];ord.push([r.groupId||0,k])}g[k].push({tid:r.teamId,team:r.teamName,logo:rs[1][r.teamId]||'',rank:r.rank,played:(r.playedHome||0)+(r.playedAway||0),won:r.wins,drawn:r.draws,lost:r.loses,gd:(r.goalsScored||0)-(r.goalsConceded||0),points:r.points})});
+ ord.sort(function(a,b){return a[0]-b[0]});
+ return ord.map(function(o){return {name:o[1],rows:g[o[1]].sort(function(a,b){return a.rank-b.rank})}});
+};
+function tag(){document.querySelectorAll('#main *').forEach(function(e){if(!e.children.length&&e.textContent.trim()==='كأس عاصمة مصر'&&!e.dataset.tv&&e.closest('#list,#main')){e.dataset.tv=1;e.insertAdjacentHTML('beforeend','<span style="opacity:.75;font-weight:600"> \u00b7 \u062a\u064f\u0630\u0627\u0639 \u0639\u0644\u0649 ON Sport</span>')}})}
+new MutationObserver(function(){tag()}).observe(document.documentElement,{childList:true,subtree:true});
+})();
