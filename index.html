@@ -116,7 +116,7 @@ const D = {
 'الاستحواذ': 'Possession', 'التسديدات': 'Shots', 'على المرمى': 'on target', 'التمريرات': 'Passes', 'الركنيات': 'Corners', 'الأخطاء': 'Fouls', 'التسلل': 'Offsides', 'بطاقات صفراء': 'Yellow cards', 'بطاقات حمراء': 'Red cards', 'صفراء': 'Yellow', 'حمراء': 'Red',
 'تصديات': 'Saves', 'التصديات': 'Saves', 'شباك نظيفة': 'Clean sheets', 'التمريرات الحاسمة': 'Assists', 'أهداف دخلت': 'Goals conceded', 'على الدكة': 'On the bench', 'أساسي': 'Starter', 'التبديلات': 'Substitutions', 'المسار': 'Path', 'لا أخبار': 'No news',
 'الدوري المصري': 'Egyptian Premier League', 'الدوري الإنجليزي': 'Premier League', 'الدوري الإسباني': 'La Liga', 'الدوري الإيطالي': 'Serie A', 'الدوري الألماني': 'Bundesliga', 'الدوري الفرنسي': 'Ligue 1', 'الدوري السعودي': 'Saudi Pro League', 'الدوري الأوروبي': 'Europa League', 'المؤتمر الأوروبي': 'Conference League',
-'دوري أبطال أوروبا': 'Champions League', 'دوري أبطال أفريقيا': 'CAF Champions League', 'كأس الكونفدرالية الأفريقية': 'CAF Confederation Cup', 'كأس الأمم الأفريقية (أفكون)': 'Africa Cup of Nations', 'كأس العالم': 'World Cup', 'دوري أبطال آسيا 2': 'AFC Champions League 2', 'دوري أبطال آسيا': 'AFC Champions League',
+'دوري أبطال أوروبا': 'Champions League', 'دوري أبطال أفريقيا': 'CAF Champions League', 'كأس الكونفدرالية الأفريقية': 'CAF Confederation Cup', 'كأس الأمم الأفريقية (أفكون)': 'Africa Cup of Nations', 'كأس العالم': 'World Cup', 'كأس العالم للناشئين تحت 17 سنة (قطر)': 'FIFA U-17 World Cup (Qatar)', 'دوري أبطال آسيا 2': 'AFC Champions League 2', 'دوري أبطال آسيا': 'AFC Champions League',
 'الدوري البرتغالي': 'Portuguese League', 'الدوري الهولندي': 'Eredivisie', 'الدوري التركي': 'Turkish Super Lig', 'الدوري البرازيلي': 'Brazilian Serie A', 'الدوري الأرجنتيني': 'Argentine League', 'الدوري الكولومبي': 'Colombian League', 'الدوري المكسيكي': 'Liga MX', 'الدوري الأمريكي MLS': 'MLS',
 'كأس الاتحاد الإنجليزي': 'FA Cup', 'كأس الرابطة': 'League Cup', 'كأس ملك إسبانيا': 'Copa del Rey', 'كأس إيطاليا': 'Coppa Italia', 'كأس ألمانيا': 'DFB-Pokal', 'كأس فرنسا': 'Coupe de France', 'كوبا ليبرتادوريس': 'Copa Libertadores', 'ودية دولية': 'International friendly', 'كأس بوليفيا': 'Bolivian Cup',
 'الأهلي': 'Al Ahly', 'سموحة': 'Smouha', 'الجزيرة': 'Gezira', 'سبورتنج': 'Sporting', 'هليوبوليس': 'Heliopolis', 'مصر': 'Egypt',
@@ -311,6 +311,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 { slug: 'campeones.cup', name: 'كأس الأبطال (Campeones Cup)' },
 { slug: 'afc.asian.cup', name: 'كأس الأمم الآسيوية' },
 { slug: 'fifa.world', name: 'كأس العالم' },
+{ slug: 'fifa.world.u17', name: 'كأس العالم للناشئين تحت 17 سنة (قطر)' },
 { slug: 'fifa.worldq.caf', name: 'تصفيات المونديال أفريقيا' },
 { slug: 'fifa.worldq.uefa', name: 'تصفيات المونديال أوروبا' },
 { slug: 'caf.nations', name: 'كأس الأمم الأفريقية (أفكون)' },
@@ -866,7 +867,7 @@ body = ldBody(j, arr, lg);
 } catch (e) { body = '<div class="empty">تعذر التحميل، حاول مرة أخرى</div>'; }
 if (lg === L.slug) main.innerHTML = head + body;
 }
-const PRIO = ['egy.1', 'caf.champions', 'caf.confed', 'uefa.champions', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'uefa.europa', 'uefa.europa.conf', 'ksa.1', 'fifa.world', 'fifa.worldq.caf', 'caf.nations', 'uefa.nations', 'fifa.worldq.uefa', 'fifa.cwc', 'conmebol.libertadores', 'afc.champions', 'por.1', 'ned.1', 'tur.1', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'conmebol.sudamericana', 'bra.1', 'arg.1', 'usa.1', 'eng.2', 'fifa.friendly'];
+const PRIO = ['egy.1', 'fifa.world.u17', 'caf.champions', 'caf.confed', 'uefa.champions', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'uefa.europa', 'uefa.europa.conf', 'ksa.1', 'fifa.world', 'fifa.worldq.caf', 'caf.nations', 'uefa.nations', 'fifa.worldq.uefa', 'fifa.cwc', 'conmebol.libertadores', 'afc.champions', 'por.1', 'ned.1', 'tur.1', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'conmebol.sudamericana', 'bra.1', 'arg.1', 'usa.1', 'eng.2', 'fifa.friendly'];
 let finished = new Set(); const calC = {}, calY = {};
 function isFin(j) { const l = (j.leagues || [])[0] || {}, now = Date.now(), se = l.season || {}; if (se.endDate && Date.parse(se.endDate) < now) return true;
 const cal = l.calendar || [], ent = (cal[0] && cal[0].entries) || []; if (ent.length > 1 && ent.every(e => e.endDate && Date.parse(e.endDate) < now)) return true;
@@ -882,7 +883,7 @@ const LGRP = [
 ['أوروبا', ['uefa.champions', 'uefa.europa', 'uefa.europa.conf', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'por.1', 'ned.1', 'tur.1', 'bel.1', 'sco.1', 'gre.1', 'rus.1', 'sui.1', 'aut.1', 'den.1', 'nor.1', 'swe.1', 'cze.1', 'eng.2', 'esp.2', 'ita.2', 'ger.2', 'fra.2', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'uefa.nations', 'fifa.worldq.uefa', 'por.taca.portugal', 'ned.cup', 'sco.tennents', 'sco.cis', 'eng.trophy', 'eng.charity', 'esp.super_cup', 'ita.super_cup', 'ger.super_cup', 'fra.super_cup', 'uefa.super_cup']],
 ['أمريكا الجنوبية', ['conmebol.libertadores', 'conmebol.sudamericana', 'bra.1', 'arg.1', 'col.1', 'chi.1', 'uru.1', 'arg.copa', 'bra.copa_do_brazil', 'col.copa', 'chi.copa_chi', 'bol.copa']],
 ['أمريكا الشمالية', ['usa.1', 'mex.1', 'usa.open', 'concacaf.champions', 'concacaf.leagues.cup', 'campeones.cup']],
-['عالمية ومنتخبات', ['fifa.world', 'fifa.cwc', 'fifa.friendly']]];
+['عالمية ومنتخبات', ['fifa.world', 'fifa.world.u17', 'fifa.cwc', 'fifa.friendly']]];
 let openG = null;
 function drawLeagues() {
 const q = norm(searchQ), all = leaguesOrdered().filter(l => !q || norm(l.name).includes(q)), used = new Set();
