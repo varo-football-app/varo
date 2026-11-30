@@ -95,7 +95,10 @@ document.addEventListener('click',function(e){var t=e.target;if(t.closest&&(t.cl
 
 ;(function(){
 var EP='https://egypl-api.azurewebsites.net/',LIB='https://library.egyptianproleague.com/',CUP=3,CH=1673;
-var tm=null;
+var tm=null,dc={};
+function dm(iso,n){var c=dc[iso];if(c&&Date.now()-c.t<45000)return c.p;var p=fetch(EP+'Auth/'+CUP+'/matches/'+iso).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){if((n||0)<2){return new Promise(function(r){setTimeout(r,700)}).then(function(){delete dc[iso];return dm(iso,(n||0)+1)})}throw e});dc[iso]={t:Date.now(),p:p};return p}
+function pre(){try{teams();var n=Date.now();[0,1,-1].forEach(function(d){var x=new Date(n+d*864e5+72e5);dm(x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0')+'-'+String(x.getUTCDate()).padStart(2,'0'))})}catch(e){}}
+pre();
 function teams(){return tm||(tm=fetch(EP+'Teams?PageSize=40').then(function(r){return r.json()}).then(function(j){var m={};(j.items||[]).forEach(function(t){m[t.externalId]=t.logo?LIB+t.logo:''});return m}).catch(function(){tm=null;return {}}))}
 function mins(h,now){var st=h.currentMatchStatus||{},id=st.matchStatusId,t=Date.parse((st.startAt||'')+'Z');if(!t)return '';var d=Math.max(0,Math.floor((now-t)/6e4));if(id===3)return Math.min(d+1,45)+"'";if(id===5)return (45+Math.min(d+1,45))+"'";if(id===4)return 'HT';return ''}
 function norm(e,lg,logos,now){
@@ -111,7 +114,7 @@ matchesOf=async function(s,q){
  if(s!=='egy.lc'||!q)return om.apply(this,arguments);
  try{
   var d=String(q),iso=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
-  var rs=await Promise.all([fetch(EP+'Auth/'+CUP+'/matches/'+iso).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}),teams()]);
+  var rs=await Promise.all([dm(iso),teams()]);
   var now=Date.now();
   return sortMatches((rs[0]||[]).map(function(e){return norm(e,s,rs[1],now)}));
  }catch(e){
