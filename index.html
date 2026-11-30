@@ -718,6 +718,11 @@ const HBL = {"ashab": "https://images.statsengine.playbyplay.api.geniussports.co
 const SECH = ['الدوري المصري لكرة اليد', 'منتخب مصر - بطولة العالم لكرة اليد 2027', 'منتخب مصر سيدات - بطولة أفريقيا لكرة اليد (تونس 2-12 ديسمبر)'];
 const HBF = { 'مصر': 'egy', 'السعودية': 'ksa', 'الرأس الأخضر': 'cpv', 'بنين': 'ben', 'الكونغو': 'cgo', 'إيطاليا': 'ita' };
 const hbT = n => `<div class="t">${HBF[n] ? `<img src="https://a.espncdn.com/i/teamlogos/countries/500/${HBF[n]}.png" alt="" loading="lazy" style="object-fit:contain">` : HBK[n] ? `<img src="${HBL[HBK[n]]}" alt="" style="border-radius:50%;background:#e9eaf0;object-fit:cover">` : `<div style="width:36px;height:36px;border-radius:50%;background:#33364a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">${esc(n.charAt(0))}</div>`}<span>${esc(n)}</span></div>`;
+const dayKey = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
+const dayGroups = (arr, card) => { const td = dayKey(Date.now()), tm = dayKey(Date.now() + 864e5); let last = '', out = '';
+arr.forEach(m => { const k = dayKey(m.t); if (k !== last) { last = k; const lb = k === td ? 'اليوم' : k === tm ? 'غداً' : ''; const dt = new Date(m.t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'Africa/Cairo' });
+out += `<div style="font-size:13px;font-weight:700;color:var(--red);margin:12px 4px 0">${lb ? lb + ' · ' : ''}${esc(dt)}</div>`; } out += card(m); }); return out; };
+const todayStart = () => Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) + 'T00:00:00+02:00');
 function egHB() {
 const now = Date.now(), L = EGHB.filter(m => new Date(m.t).getTime() >= todayStart()).sort((x, y) => { const k = m => m.s != null ? 2 : (now >= new Date(m.t) && now < +new Date(m.t) + 2 * 3600e3 ? 0 : 1); return x.sec - y.sec || k(x) - k(y) || new Date(x.t) - new Date(y.t); });
 if (!L.length) return '';
@@ -762,11 +767,6 @@ const BBL = {"smouha": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADgAAAA4CA
 const BBK = { 'سموحة': 'smouha', 'سبورتنج': 'sporting', 'الجزيرة': 'gezira', 'هليوبوليس': 'heliopolis', 'الأهلي': 'ahly' };
 const BBU = {"الزمالك": "0cfeff033eab087f957179fb44a06e48T1.png", "وي": "a7c28560a1375f328766713d0724f19dT1.png", "بتروجت": "df31e8d56e40b5a4e17d8f426d11997dT1.png", "أصحاب الجياد": "3f467c98b77969b9caf413300d985951T1.jpg", "الزهور": "eaa44526c798ba8b6860a86460d13daeT1.png", "الاتحاد": "cb9a7eeb864cfaf65453f2cc39c72affT1.png", "الجيش": "ac0def8bcb3f231b426885bd8aa54fbaT1.png", "دمنهور": "9d111edac6ece0002ee797d048f1b55bT1.png", "الأولمبي": "e89bb6011158ab02780d62401ab9aea7T1.jpg", "الصيد": "f39f57bf77e12b93155ac8db72c3325aT1.png", "القناة": "3a59395b41b53102fd6ae06430a20cfcT1.png", "نيو جيزة": "0aca314c0418e62198404d64b27d11e2T1.png", "البنك الأهلي": "3964441ae8566cf09c34b634e6161b9dT1.png", "مصر للتأمين": "c89c3b00ac6ac0319b019c68c6c55456T1.jpg", "مدينة نصر": "6dfbdbab76c3e90f4ec58b39b62d17eeT1.png", "السكة الحديد": "7b8904ffecaf036df0d6e4b279d34e4aT1.png", "جزيرة الورد": "a3c042758ce3d65dd7bd3d0744ef7dccT1.png", "الشمس": "7f4f8722426a09853f762fb6c461df41T1.png"};
 const bbT = n => `<div class="t">${BBK[n] ? `<img src="${BBL[BBK[n]]}" alt="">` : BBU[n] ? `<img src="https://images.statsengine.playbyplay.api.geniussports.com/${BBU[n]}" alt="" loading="lazy" referrerpolicy="no-referrer" style="object-fit:contain">` : `<div style="width:36px;height:36px;border-radius:50%;background:#33364a;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px">${esc(n.charAt(0))}</div>`}<span>${esc(n)}</span></div>`;
-const dayKey = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
-const dayGroups = (arr, card) => { const td = dayKey(Date.now()), tm = dayKey(Date.now() + 864e5); let last = '', out = '';
-arr.forEach(m => { const k = dayKey(m.t); if (k !== last) { last = k; const lb = k === td ? 'اليوم' : k === tm ? 'غداً' : ''; const dt = new Date(m.t).toLocaleDateString(LOC, { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'Africa/Cairo' });
-out += `<div style="font-size:13px;font-weight:700;color:var(--red);margin:12px 4px 0">${lb ? lb + ' · ' : ''}${esc(dt)}</div>`; } out += card(m); }); return out; };
-const todayStart = () => Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }) + 'T00:00:00+02:00');
 function egBB() {
 const now = Date.now(), L = EGBB.filter(m => new Date(m.t).getTime() >= todayStart()).sort((x, y) => { const k = m => m.s != null ? 2 : (now >= new Date(m.t) && now < +new Date(m.t) + 2.5 * 3600e3 ? 0 : 1); return k(x) - k(y) || new Date(x.t) - new Date(y.t); });
 if (!L.length) return '';
