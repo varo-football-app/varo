@@ -204,7 +204,6 @@ if (b.dataset.theme) { localStorage.setItem('varoTheme', b.dataset.theme); apply
 const start = () => {
 build();
 if (L === 'en') { walk(document.body); new MutationObserver(ms => { for (const m of ms) { if (m.type === 'characterData') walk(m.target); else m.addedNodes.forEach(walk); } }).observe(document.body, { childList: true, subtree: true, characterData: true }); }
-// hero auto-advance every 3 s, pauses on touch
 let hold = 0; const pause = () => { hold = Date.now() + 8000; };
 document.addEventListener('touchstart', e => { if (e.target.closest && e.target.closest('.hs')) pause(); }, { passive: true });
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.hs')) pause(); }, { passive: true });
@@ -230,6 +229,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 </script>
 <script>const LEAGUES = [
 { slug: 'egy.1', name: 'الدوري المصري', src: 'tsdb', tsdbId: '4829' },
+{ slug: 'egy.lc', name: 'كأس الرابطة المصرية', src: 'tsdb', tsdbId: '5185', cup: 1 },
 { slug: 'uae.1', name: 'دوري المحترفين الإماراتي', src: 'tm', tm: 'UAE1' },
 { slug: 'qat.1', name: 'دوري نجوم قطر', src: 'tm', tm: 'QSL' },
 { slug: 'mar.1', name: 'البطولة المغربية (البطولة برو)', src: 'tm', tm: 'MAR1' },
@@ -319,7 +319,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 { slug: 'fifa.friendly', name: 'ودية دولية' },
 { slug: 'fifa.cwc', name: 'كأس العالم للأندية' },
 ];
-// Normalizes ESPN payloads into VARO's own shape.
 function statusOf(t) {
 const n = t && t.type && t.type.state; // pre | in | post
 return n === 'in' ? 'live' : n === 'post' ? 'finished' : 'upcoming';
@@ -361,7 +360,6 @@ function sortMatches(list) {
 const w = { live: 0, upcoming: 1, finished: 2 };
 return [...list].sort((a, b) => w[a.status] - w[b.status] || new Date(a.date) - new Date(b.date));
 }
-// ---- TheSportsDB (Egyptian league) ----
 function normalizeTsdbEvents(json, league) {
 return ((json && json.events) || []).map(e => {
 const played = e.intHomeScore !== null && e.intHomeScore !== undefined;
@@ -380,7 +378,6 @@ function filterEgyptNews(items) {
 const seen = new Set();
 return items.filter(n => { const t = (n.title || '') + ' ' + (n.summary || ''); if (seen.has(n.title) || !EGY_PLAYERS.some(p => t.includes(p))) return false; seen.add(n.title); return true; });
 }
-// ---- match details (ESPN summary) ----
 function normalizeSummary(j) {
 const comp = (((j.header || {}).competitions || [])[0]) || {};
 const names = {}; (comp.competitors || []).forEach(c => { if (c.team) names[c.team.id] = c.team.shortDisplayName || c.team.displayName; });
@@ -406,7 +403,7 @@ const get=async u=>{const H=[u,u.startsWith('https://site.api.espn.com/apis/')?u
 const lgOf=s=>LEAGUES.find(l=>l.slug===s);
 async function matchesOf(s,q){const l=lgOf(s);if(!l)throw new Error('bad');
 if(l.src==='tm')return [];
-if(l.src==='tsdb'){const r=await Promise.allSettled([get(TS+'eventspastleague.php?id='+l.tsdbId),get(TS+'eventsnextleague.php?id='+l.tsdbId)]);return sortMatches(r.flatMap(x=>x.status==='fulfilled'?normalizeTsdbEvents(x.value,s):[]));}
+if(l.src==='tsdb'){const U=l.cup?[1,2,3,4,5,6].map(n=>'eventsround.php?id='+l.tsdbId+'&r='+n+'&s=2026-2027').concat('eventsnextleague.php?id='+l.tsdbId):['eventspastleague.php?id='+l.tsdbId,'eventsnextleague.php?id='+l.tsdbId];const r=await Promise.allSettled(U.map(u=>get(TS+u)));const sn=new Set();return sortMatches(r.flatMap(x=>x.status==='fulfilled'?normalizeTsdbEvents(x.value,s):[]).filter(m=>!sn.has(m.id)&&sn.add(m.id)));}
 return sortMatches(normalizeScoreboard(await get(B+'/site/v2/sports/soccer/'+s+'/scoreboard'+(q?'?dates='+q:'')),s));}
 async function newsOf(s){
 const dm = await domNews(), wd = await worldNews();
@@ -414,10 +411,11 @@ if(s==='egypt-players'||(lgOf(s)&&lgOf(s).src)) return [...dm, ...wd];
 if(s==='eng.1'){const o=[];for(let i=0;i<Math.max(dm.length,wd.length);i++){if(dm[i])o.push(dm[i]);if(wd[i])o.push(wd[i])}return o}return wd;}
 async function standingsOf(s){const l=lgOf(s);if(!l)throw new Error('bad');
 if(l.src==='tm')return [{name:'',rows:await tmTable(l.tm)}];
-if(l.src==='tsdb'){try{return [{name:'',rows:await tmTable()}];}catch(e){}const r=normalizeTsdbTable(await get(TS+'lookuptable.php?l='+l.tsdbId+'&s=2026-2027'));return r.length?[{name:'',rows:r,partial:1}]:[];}
+if(l.cup)return [];if(l.src==='tsdb'){try{return [{name:'',rows:await tmTable()}];}catch(e){}const r=normalizeTsdbTable(await get(TS+'lookuptable.php?l='+l.tsdbId+'&s=2026-2027'));return r.length?[{name:'',rows:r,partial:1}]:[];}
 return normalizeStandings(await get(B+'/v2/sports/soccer/'+s+'/standings'));}
 const CORE='https://sports.core.api.espn.com/v2/sports/soccer/leagues/',ATH='https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/';
 async function leadersOf(slug){
+if((lgOf(slug)||{}).cup)return{year:0,goals:[],assists:[]};
 if((lgOf(slug)||{}).src){const cd=lgOf(slug).tm||'EGY1';const [g,a]=await Promise.all([tmLeaders('torschuetzenliste/wettbewerb/'+cd),tmLeaders('assistliste/wettbewerb/'+cd)]);return{year:0,goals:g,assists:a,tm:1};}
 const j=await get(B+'/site/v2/sports/soccer/'+slug+'/statistics');
 const pick=n=>{const c=(j.stats||[]).find(x=>x.name===n);return c?(c.leaders||[]).filter(l=>!isIL(((l.athlete||{}).team||{}).displayName)).slice(0,25).map(l=>{const a=l.athlete||{},t=a.team||{},mt=/Matches:\s*(\d+)/.exec(l.displayValue||'');return{id:a.id||'',name:a.displayName||'',team:t.displayName||'',logo:(t.logos&&t.logos[0]&&t.logos[0].href)||'',value:l.value,matches:mt?mt[1]:''};}):[];};
@@ -476,7 +474,7 @@ async function domNews() { try { const r = await fetch('news.json?v=' + (window.
 async function worldNews() { await domNews(); return _wd || []; }
 async function apiFetch(u0){const [u,qs]=u0.split('?');const q=new URLSearchParams(qs||'').get('date');
 if(u==='/api/leagues')return LEAGUES;
-if(u==='/api/matches'){const PRI=['egy.1','caf.champions','caf.confed','uefa.champions','uefa.europa','uefa.europa.conf','eng.1','esp.1','ita.1','ger.1','fra.1','ksa.1'],key=String(q||''),run=async l=>{try{const m=await matchesOf(l.slug,q);return m.length?{league:l,matches:m}:null}catch(e){return null}};window._mcR=window._mcR||{};window._mcP=window._mcP||{};
+if(u==='/api/matches'){const PRI=['egy.1','egy.lc','caf.champions','caf.confed','uefa.champions','uefa.europa','uefa.europa.conf','eng.1','esp.1','ita.1','ger.1','fra.1','ksa.1'],key=String(q||''),run=async l=>{try{const m=await matchesOf(l.slug,q);return m.length?{league:l,matches:m}:null}catch(e){return null}};window._mcR=window._mcR||{};window._mcP=window._mcP||{};
 if(window._mcR[key]&&Date.now()-window._mcR[key].t<90000)return window._mcR[key].v;if(window._mcR[key]){delete window._mcR[key];delete window._mcP[key]}
 const pri=(await Promise.all(LEAGUES.filter(l=>PRI.includes(l.slug)).map(run))).filter(Boolean);
 if(!window._mcP[key]){window._mcP[key]=1;Promise.all(LEAGUES.filter(l=>!PRI.includes(l.slug)).map(run)).then(r=>{window._mcR[key]={t:Date.now(),v:pri.concat(r.filter(Boolean))};setTimeout(()=>{try{if(typeof tab!=='undefined'&&tab==='matches'&&!detail&&!article&&!window.SHOWALL&&typeof render==='function'){window.SILENT=true;Promise.resolve(render()).finally(()=>{window.SILENT=false})}}catch(e){window.SILENT=false}},50)})}
@@ -491,7 +489,7 @@ if (m = u.match(/^\/api\/leaders\/([\w.]+)$/)) return leadersOf(m[1]);
 if (m = u.match(/^\/api\/player\/([\w.]+)\/(\d+)$/)) return playerOf(m[1], m[2]);
 throw new Error('bad');
 }const Q = new URLSearchParams(location.search);
-let detail = null, dayOff = 0; // dayOff is never persisted: every load/refresh opens on today
+let detail = null, dayOff = 0;
 const pad = n => String(n).padStart(2, '0');
 const dayAt = o => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + o); return d; };
 const ymd = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
@@ -702,7 +700,6 @@ if (!nu && !st) return '';
 return `<div class="hh"><b>الدوري المصري للكرة الطائرة</b></div>${nu ? '<div class="lg" style="color:var(--red)">المباريات القادمة</div>' + nu : ''}${st}<div class="empty" style="font-size:12px;padding:6px">المصدر: الاتحاد المصري للكرة الطائرة (egyvbf.com)</div><div class="hh"><b>الكرة الطائرة الجامعية الأمريكية</b></div>`;
 } catch (e) { return ''; }
 }
-// Egyptian handball. Daily-entered. t: Cairo time (+02:00 in winter). League round from the Handball Egypt Facebook page (verified against the graphic). s: [homeScore, awayScore] only when a result is posted. The national team games are checked against several sports sites (times shown in Cairo time).
 const EGHB = [
 { t: '2026-12-01T18:00:00+02:00', sec: 0, lg: 'دوري المحترفين لكرة اليد - مؤجلات الجولة الرابعة', h: 'الأهلي', a: 'أصحاب الجياد', v: 'صالة القوات المسلحة' },
 { t: '2026-12-01T18:00:00+02:00', sec: 0, lg: 'دوري المحترفين لكرة اليد - مؤجلات الجولة الرابعة', h: 'القناة', a: 'الزمالك', v: 'صالة القناة، الإسماعيلية' },
@@ -743,7 +740,6 @@ if (!sp.ep.length) { const h = egHB(); main.innerHTML = bar + (h || hd + '<div c
 if (!window.SILENT) main.innerHTML = bar + hd + '<div class="spw"><div class="wv3"></div></div>';
 const t0 = new Date(), d1 = new Date(t0), d2 = new Date(t0); d1.setDate(d1.getDate() + 1); d2.setDate(d2.getDate() + 2); const qs = ['', '&dates=' + ds8(d1), '&dates=' + ds8(d2)];
 const W = { in: 0, pre: 1, post: 2 };
-// Egyptian basketball (EBBFED). Daily-entered. t: Cairo time (+02:00). Times/league from the federation schedule site, teams/venue checked against EBBFED game-day posts. s: [homeScore, awayScore] only when the federation posts a result.
 const EGBB = [
 { t: '2026-11-26T19:00:00+02:00', lg: 'دوري المرتبط رجال', h: 'الجزيرة', a: 'سموحة', v: 'صالة استاد القاهرة', s: [61, 64] },
 { t: '2026-11-26T18:00:00+02:00', lg: 'دوري المرتبط سيدات', h: 'سموحة', a: 'سبورتنج', v: 'صالة برج العرب', s: [67, 54] },
@@ -866,7 +862,7 @@ body = ldBody(j, arr, lg);
 } catch (e) { body = '<div class="empty">تعذر التحميل، حاول مرة أخرى</div>'; }
 if (lg === L.slug) main.innerHTML = head + body;
 }
-const PRIO = ['egy.1', 'fifa.world.u17', 'caf.champions', 'caf.confed', 'uefa.champions', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'uefa.europa', 'uefa.europa.conf', 'ksa.1', 'fifa.world', 'fifa.worldq.caf', 'caf.nations', 'uefa.nations', 'fifa.worldq.uefa', 'fifa.cwc', 'conmebol.libertadores', 'afc.champions', 'por.1', 'ned.1', 'tur.1', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'conmebol.sudamericana', 'bra.1', 'arg.1', 'usa.1', 'eng.2', 'fifa.friendly'];
+const PRIO = ['egy.1', 'egy.lc', 'fifa.world.u17', 'caf.champions', 'caf.confed', 'uefa.champions', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'uefa.europa', 'uefa.europa.conf', 'ksa.1', 'fifa.world', 'fifa.worldq.caf', 'caf.nations', 'uefa.nations', 'fifa.worldq.uefa', 'fifa.cwc', 'conmebol.libertadores', 'afc.champions', 'por.1', 'ned.1', 'tur.1', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'conmebol.sudamericana', 'bra.1', 'arg.1', 'usa.1', 'eng.2', 'fifa.friendly'];
 let finished = new Set(); const calC = {}, calY = {};
 function isFin(j) { const l = (j.leagues || [])[0] || {}, now = Date.now(), se = l.season || {}; if (se.endDate && Date.parse(se.endDate) < now) return true;
 const cal = l.calendar || [], ent = (cal[0] && cal[0].entries) || []; if (ent.length > 1 && ent.every(e => e.endDate && Date.parse(e.endDate) < now)) return true;
@@ -877,7 +873,7 @@ finished = new Set(r.filter(x => x.status === 'fulfilled' && x.value[1]).map(x =
 function leaguesOrdered() { const r = s => { const i = PRIO.indexOf(s); return i < 0 ? 999 : i; }; return leagues.map((l, i) => [l, i]).sort((a, b) => r(a[0].slug) - r(b[0].slug) || a[1] - b[1])
 .map(x => x[0]).filter(l => !finished.has(l.slug) || l.slug === lg); }
 const LGRP = [
-['أفريقيا', ['egy.1', 'mar.1', 'alg.1', 'tun.1', 'rsa.1', 'caf.champions', 'caf.confed', 'caf.nations', 'fifa.worldq.caf']],
+['أفريقيا', ['egy.1', 'egy.lc', 'mar.1', 'alg.1', 'tun.1', 'rsa.1', 'caf.champions', 'caf.confed', 'caf.nations', 'fifa.worldq.caf']],
 ['آسيا والخليج', ['ksa.1', 'uae.1', 'qat.1', 'irq.1', 'ksa.kings.cup', 'global.gulf_cup', 'afc.champions', 'afc.cup', 'jpn.1', 'chn.1', 'ind.1', 'aus.1', 'afc.asian.cup']],
 ['أوروبا', ['uefa.champions', 'uefa.europa', 'uefa.europa.conf', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'por.1', 'ned.1', 'tur.1', 'bel.1', 'sco.1', 'gre.1', 'rus.1', 'sui.1', 'aut.1', 'den.1', 'nor.1', 'swe.1', 'cze.1', 'eng.2', 'esp.2', 'ita.2', 'ger.2', 'fra.2', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'uefa.nations', 'fifa.worldq.uefa', 'por.taca.portugal', 'ned.cup', 'sco.tennents', 'sco.cis', 'eng.trophy', 'eng.charity', 'esp.super_cup', 'ita.super_cup', 'ger.super_cup', 'fra.super_cup', 'uefa.super_cup']],
 ['أمريكا الجنوبية', ['conmebol.libertadores', 'conmebol.sudamericana', 'bra.1', 'arg.1', 'col.1', 'chi.1', 'uru.1', 'arg.copa', 'bra.copa_do_brazil', 'col.copa', 'chi.copa_chi', 'bol.copa']],
@@ -1017,7 +1013,6 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
 const main=document.getElementById('main');
 const skl=()=>'<div class="spw" role="status" aria-busy="true"><div class="wv3"></div><span class="sr-only">جاري التحميل...</span></div>';
 const cv=()=>{const c=main.children;if(c.length===1&&c[0].classList.contains('empty')&&c[0].textContent.trim()==='جاري التحميل...')main.innerHTML=skl();};new MutationObserver(cv).observe(main,{childList:true});cv();
-// pull to refresh
 const ptr=document.createElement('div');ptr.id='ptr';ptr.innerHTML='<span>اسحب للتحديث</span>';document.body.appendChild(ptr);
 let y0=null,dy=0,busy=false;
 addEventListener('touchstart',e=>{if(scrollY<=0&&e.touches.length===1&&!document.querySelector('.dd.open')){y0=e.touches[0].clientY;dy=0;}else y0=null;},{passive:true});
@@ -1128,7 +1123,6 @@ sheet();
 badge();
 }
 const start=()=>{build();setTimeout(poll,4000);setInterval(poll,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
-// collect today's team names for the follow list
 setTimeout(async()=>{try{const r=await api('/api/matches?date='+(()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')})());(r||[]).forEach(g=>g.matches.forEach(m=>seenTeams.push(m.home.name,m.away.name)))}catch(e){}},5000)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
