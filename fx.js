@@ -106,7 +106,7 @@ function norm(e,lg,logos,now){
   home:{name:e.homeTeamName,logo:logos[e.homeTeamId]||'',score:played?Number(e.homeScore):null,id:e.homeTeamId,so:hp!=null&&ap!=null?Number(hp):null},
   away:{name:e.awayTeamName,logo:logos[e.awayTeamId]||'',score:played?Number(e.awayScore):null,id:e.awayTeamId,so:hp!=null&&ap!=null?Number(ap):null},goals:[]};
 }
-var om=matchesOf,os=standingsOf;
+var om,os;function inst(){if(om)return;om=matchesOf;os=standingsOf;
 matchesOf=async function(s,q){
  if(s!=='egy.lc'||!q)return om.apply(this,arguments);
  try{
@@ -125,6 +125,8 @@ standingsOf=async function(s){
  ord.sort(function(a,b){return a[0]-b[0]});
  return ord.map(function(o){return {name:o[1],rows:g[o[1]].sort(function(a,b){return a.rank-b.rank})}});
 };
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',inst);else inst();
 function tag(){document.querySelectorAll('#main *').forEach(function(e){if(!e.children.length&&e.textContent.trim()==='كأس عاصمة مصر'&&!e.dataset.tv&&e.closest('#list,#main')){e.dataset.tv=1;e.insertAdjacentHTML('beforeend','<span style="opacity:.75;font-weight:600"> \u00b7 \u062a\u064f\u0630\u0627\u0639 \u0639\u0644\u0649 ON Sport</span>')}})}
 new MutationObserver(function(){tag()}).observe(document.documentElement,{childList:true,subtree:true});
 })();
