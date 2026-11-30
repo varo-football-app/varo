@@ -50,8 +50,8 @@ cs.textContent=`
 .cal-ar button{width:38px;height:38px;border-radius:50%;border:0;background:var(--bg);color:var(--tx);font-size:18px;display:flex;align-items:center;justify-content:center;padding:0}
 .cal-wk,.cal-dy{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
 .cal-wk span{font-size:11.5px;color:var(--mut);padding:6px 0;font-weight:700}
-.cal-dy button{height:44px;margin:2px auto;width:44px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:15px;font-weight:600;font-family:inherit;padding:0;position:relative}
-.cal-dy button.td{box-shadow:inset 0 0 0 1.5px var(--red);color:var(--red)}
+.cal-dy button{display:flex!important;align-items:center;justify-content:center;text-align:center;line-height:1!important;text-indent:0!important;letter-spacing:0!important;padding:0!important;box-sizing:border-box;height:44px;margin:2px auto;width:44px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:15px;font-weight:600;font-family:inherit;padding:0;position:relative}
+.cal-dy button.td{box-shadow:inset 0 0 0 1.5px var(--red);color:var(--red)}.cal-dy button span{display:block;width:100%;text-align:center;line-height:1;transform:translateY(1px)}
 .cal-dy button.sl{background:var(--red);color:#fff;font-weight:800}
 .cal-dy i{display:block;width:44px;height:44px}
 .cal-ft{display:flex;gap:10px;margin-top:10px}
@@ -74,7 +74,7 @@ function draw(){
  var wk='';for(var k=0;k<7;k++){var d=new Date(2026,10,28+k,12);wk+='<span>'+d.toLocaleDateString(L,{weekday:'short'})+'</span>'}
  var t=ymd(new Date()),g='';
  for(var q=0;q<off;q++)g+='<i></i>';
- for(var n=1;n<=days;n++){var s=vy+'-'+pad(vm+1)+'-'+pad(n);g+='<button data-cd="'+s+'" class="'+(s===t?'td ':'')+(s===selS?'sl':'')+'">'+n.toLocaleString(L)+'</button>'}
+ for(var n=1;n<=days;n++){var s=vy+'-'+pad(vm+1)+'-'+pad(n);g+='<button data-cd="'+s+'" class="'+(s===t?'td ':'')+(s===selS?'sl':'')+'"><span>'+n.toLocaleString(L)+'</span></button>'}
  sh.innerHTML='<div class="cal-gr"></div><div class="cal-hd"><div><small>'+(en()?'Select date':'اختيار تاريخ')+'</small><b>'+mn+'</b></div><div class="cal-ar"><button data-cm="1" aria-label="next">\u2039</button><button data-cm="-1" aria-label="prev">\u203A</button></div></div><div class="cal-wk">'+wk+'</div><div class="cal-dy">'+g+'</div><div class="cal-ft"><button class="cal-t" data-ct="1">'+(en()?'Today':'اليوم')+'</button><button class="cal-c" data-cx="1">'+(en()?'Close':'إغلاق')+'</button></div>';
 }
 function open(){
