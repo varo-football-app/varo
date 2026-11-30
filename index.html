@@ -401,7 +401,7 @@ const B='https://site.api.espn.com/apis',TS='https://www.thesportsdb.com/api/v1/
 const EGY_NEWS=['eng.1','esp.1','fra.1','ger.1','ita.1','tur.1','ksa.1','ned.1','por.1','eng.2','fifa.worldq.caf','caf.nations'];
 const get=async u=>{const H=[u,u.startsWith('https://site.api.espn.com/apis/')?u.replace('site.api.espn.com','site.web.api.espn.com'):u];let er;for(let i=0;i<2;i++){try{const r=await fetch(H[i]);if(r.status===404)throw new Error(404);if(!r.ok)throw new Error(r.status);return await r.json();}catch(e){er=e;if(String(e.message)==='404')break;if(i<1)await new Promise(z=>setTimeout(z,400));}}throw er;};
 const lgOf=s=>LEAGUES.find(l=>l.slug===s);
-async function matchesOf(s,q){const l=lgOf(s);if(!l)throw new Error('bad');
+async function matchesOf(s,q){const l=lgOf(s);if(!l)throw new Error('bad');if(window.VX){const x=await VX.m(s,q);if(x)return x}
 if(l.src==='tm')return [];
 if(l.src==='tsdb'){const U=l.cup?[1,2,3,4,5,6].map(n=>'eventsround.php?id='+l.tsdbId+'&r='+n+'&s=2026-2027').concat('eventsnextleague.php?id='+l.tsdbId):['eventspastleague.php?id='+l.tsdbId,'eventsnextleague.php?id='+l.tsdbId];const r=await Promise.allSettled(U.map(u=>get(TS+u)));const sn=new Set();return sortMatches(r.flatMap(x=>x.status==='fulfilled'?normalizeTsdbEvents(x.value,s):[]).filter(m=>!sn.has(m.id)&&sn.add(m.id)));}
 return sortMatches(normalizeScoreboard(await get(B+'/site/v2/sports/soccer/'+s+'/scoreboard'+(q?'?dates='+q:'')),s));}
@@ -409,7 +409,7 @@ async function newsOf(s){
 const dm = await domNews(), wd = await worldNews();
 if(s==='egypt-players'||(lgOf(s)&&lgOf(s).src)) return [...dm, ...wd];
 if(s==='eng.1'){const o=[];for(let i=0;i<Math.max(dm.length,wd.length);i++){if(dm[i])o.push(dm[i]);if(wd[i])o.push(wd[i])}return o}return wd;}
-async function standingsOf(s){const l=lgOf(s);if(!l)throw new Error('bad');
+async function standingsOf(s){const l=lgOf(s);if(!l)throw new Error('bad');if(window.VX){const x=await VX.s(s);if(x)return x}
 if(l.src==='tm')return [{name:'',rows:await tmTable(l.tm)}];
 if(l.cup)return [];if(l.src==='tsdb'){try{return [{name:'',rows:await tmTable()}];}catch(e){}const r=normalizeTsdbTable(await get(TS+'lookuptable.php?l='+l.tsdbId+'&s=2026-2027'));return r.length?[{name:'',rows:r,partial:1}]:[];}
 return normalizeStandings(await get(B+'/v2/sports/soccer/'+s+'/standings'));}
