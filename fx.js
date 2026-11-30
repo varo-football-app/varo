@@ -17,7 +17,7 @@ if(t.closest(FW))setDir(-1)
 addEventListener('popstate',function(){setDir(1)},true);
 new MutationObserver(function(){
 if(dir&&Date.now()-dt<700){var d=dir;dir=0;try{M.animate([{transform:'translateX('+d*26+'px)',opacity:.55},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.22,.8,.3,1)'})}catch(e){}}
-if(want&&Date.now()-wt<1600){var y=S[want]||0,w=want;requestAnimationFrame(function(){if(cur()===w&&y&&Math.abs(scrollY-y)>2)scrollTo(0,y)})}
+if(want&&Date.now()-wt<1600){var y=S[want]||0,w=want;requestAnimationFrame(function(){if(cur()===w&&Math.abs(scrollY-y)>2)scrollTo(0,y)})}
 }).observe(M,{childList:true});
 setInterval(function(){if(want&&Date.now()-wt>1700)want=''},1000);
 // swipe to go back on inner screens, screen follows the finger
