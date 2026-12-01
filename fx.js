@@ -152,7 +152,7 @@ async function xd2(){
  if(!id||document.getElementById('xdi'))return;
  var raw=null;for(var k in RAW){var f=(RAW[k]||[]).filter(function(e){return String(e.id)===id});if(f.length){raw=f[0];break}}
  if(!raw){
-  var cf=CF[st.detail.slug]||null,comp=cf?cf[1]:3,n0=Date.now();
+  var cf=CF[st.detail.slug]||null,comp=cf?cf[0]:3,n0=Date.now();
   for(var i=-2;i<=2&&!raw;i++){
    try{var arr=await fetch(EP+'Auth/'+comp+'/matches/'+new Date(n0+i*864e5).toISOString().slice(0,10)).then(function(r){return r.json()});
    var f2=(arr||[]).filter(function(e){return String(e.id)===id});if(f2.length)raw=f2[0];}catch(e){}
