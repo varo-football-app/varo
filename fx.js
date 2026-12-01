@@ -218,3 +218,17 @@ document.addEventListener('click',function(e){
 new MutationObserver(function(){ap()}).observe(document.getElementById('main')||document.documentElement,{childList:true});
 }catch(e){}
 })();
+
+;(function(){
+try{
+if(!window.VX)return;
+VX.l=function(slug){
+ var c=({'egy.lc':1673})[slug];if(!c)return Promise.resolve(null);
+ return fetch('https://egypl-api.azurewebsites.net/Auth/'+c+'/Scorrer').then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(a){
+  if(!a||!a.length)return null;
+  var g=a.filter(function(x){return x&&x.name&&x.goals>0}).sort(function(x,y){return y.goals-x.goals||x.played-y.played}).slice(0,25).map(function(x){return{id:'',name:x.name,team:x.teamName||'',logo:'',photo:'',value:x.goals,matches:x.played}});
+  return{year:0,goals:g,assists:[]};
+ }).catch(function(){return null});
+};
+}catch(e){}
+})();
