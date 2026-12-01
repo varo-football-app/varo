@@ -186,3 +186,35 @@ async function xd2(){
 
 new MutationObserver(function(){tag();tnm();vlgo();xd()}).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
+;(function(){
+try{
+var sty=document.createElement('style');
+sty.textContent='.bdg.pre{background:transparent!important;color:#4d97ff!important;border:1px solid #4d97ff;box-sizing:border-box}#trfbar{padding:8px 12px 0}#trfem{padding:24px 12px;text-align:center;opacity:.7}';
+document.head.appendChild(sty);
+var TR=/انتقال|الانتقال|صفقة|تعاقد|التعاقد|ينضم|انضمام|ينتقل|يرحل|رحيل|إعارة|يعار|الميركاتو|يضم|تجديد عقد|transfer|signs?\b|signing|loan|deal/i;
+var mode=0,busy=false;
+function ap(){
+ if(busy)return;busy=true;
+ try{
+  var m=document.getElementById('main');if(!m)return;
+  var t;try{t=tab}catch(e){return}
+  var items=m.querySelectorAll('.news[data-n]'),bar=document.getElementById('trfbar');
+  if((t!=='news'&&t!=='egypt')||!items.length){if(bar)bar.remove();return}
+  if(!bar){bar=document.createElement('div');bar.id='trfbar';bar.className='chips';m.insertBefore(bar,m.firstChild)}
+  var h='<button class="chip'+(mode?'':' on')+'" data-trf="0">كل الأخبار</button><button class="chip'+(mode?' on':'')+'" data-trf="1">الانتقالات</button>';
+  if(bar.dataset.h!==h){bar.innerHTML=h;bar.dataset.h=h}
+  var shown=0;
+  items.forEach(function(el){var n;try{n=NW[el.dataset.n]}catch(e){}var tx=n?((n.title||'')+' '+(n.body||'')):el.textContent;var ok=!mode||TR.test(tx);el.style.display=ok?'':'none';if(ok)shown++});
+  var em=document.getElementById('trfem');
+  if(mode&&!shown){if(!em){em=document.createElement('div');em.id='trfem';em.textContent='لا توجد أخبار انتقالات حاليا';bar.after(em)}}else if(em)em.remove();
+ }finally{busy=false}
+}
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('[data-trf]');
+ if(b){mode=+b.dataset.trf;ap();return}
+ if(e.target.closest&&e.target.closest('[data-tab]'))mode=0;
+});
+new MutationObserver(function(){ap()}).observe(document.getElementById('main')||document.documentElement,{childList:true});
+}catch(e){}
+})();
