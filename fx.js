@@ -138,14 +138,26 @@ if(!im){var d=t.firstElementChild;if(d&&d.tagName!=='IMG'){im=document.createEle
 if(!im)return;if(im.getAttribute('src')!==u){im.setAttribute('src',u);im.style.visibility='';}
 im.style.borderRadius='0';im.style.background='transparent';im.style.objectFit='contain';im.style.width='38px';im.style.height='38px';});}
 
-var RAW={};
-function xd(){
+var RAW={},XDB=0;
+async function xd(){
+ if(XDB)return;XDB=1;
+ try{await xd2()}catch(e){}finally{XDB=0}
+}
+async function xd2(){
  var st=null;try{st=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){return}
  if(!st||!st.detail||!/^egy/.test(st.detail.slug||''))return;
  var id=String(st.detail.id||'').replace(/^epl/,'');
  if(!id||document.getElementById('xdi'))return;
  var raw=null;for(var k in RAW){var f=(RAW[k]||[]).filter(function(e){return String(e.id)===id});if(f.length){raw=f[0];break}}
+ if(!raw){
+  var cf=CF[st.detail.slug]||null,comp=cf?cf[1]:3,n0=Date.now();
+  for(var i=-2;i<=2&&!raw;i++){
+   try{var arr=await fetch(EP+'Auth/'+comp+'/matches/'+new Date(n0+i*864e5).toISOString().slice(0,10)).then(function(r){return r.json()});
+   var f2=(arr||[]).filter(function(e){return String(e.id)===id});if(f2.length)raw=f2[0];}catch(e){}
+  }
+ }
  if(!raw)return;
+ if(document.getElementById('xdi'))return;
  var rows=[];
  if(raw.stadiumName)rows.push(['الملعب',String(raw.stadiumName).replace(/\s*\(.*?\)\s*$/,'')]);
  if(raw.refereeName)rows.push(['الحكم',raw.refereeName]);
