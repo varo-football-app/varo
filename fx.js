@@ -115,6 +115,7 @@ VX.m=async function(s,q){
  try{
   var d=String(q),iso=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
   var rs=await Promise.all([dm(cf[0],iso),teams()]);
+  try{RAW[iso]=rs[0]||[]}catch(e){}
   var now=Date.now();
   return sortMatches((rs[0]||[]).filter(function(e){return !e.championshipId||e.championshipId===cf[1]}).map(function(e){return norm(e,s,rs[1],now)}));
  }catch(e){return []}
@@ -136,5 +137,26 @@ var im=t.querySelector('img');
 if(!im){var d=t.firstElementChild;if(d&&d.tagName!=='IMG'){im=document.createElement('img');im.alt='';t.insertBefore(im,d);d.remove();}}
 if(!im)return;if(im.getAttribute('src')!==u){im.setAttribute('src',u);im.style.visibility='';}
 im.style.borderRadius='0';im.style.background='transparent';im.style.objectFit='contain';im.style.width='38px';im.style.height='38px';});}
-new MutationObserver(function(){tag();tnm();vlgo()}).observe(document.documentElement,{childList:true,subtree:true});
+
+var RAW={};
+function xd(){
+ var st=null;try{st=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){return}
+ if(!st||!st.detail||!/^egy/.test(st.detail.slug||''))return;
+ var id=String(st.detail.id||'').replace(/^epl/,'');
+ if(!id||document.getElementById('xdi'))return;
+ var raw=null;for(var k in RAW){var f=(RAW[k]||[]).filter(function(e){return String(e.id)===id});if(f.length){raw=f[0];break}}
+ if(!raw)return;
+ var rows=[];
+ if(raw.stadiumName)rows.push(['الملعب',String(raw.stadiumName).replace(/\s*\(.*?\)\s*$/,'')]);
+ if(raw.refereeName)rows.push(['الحكم',raw.refereeName]);
+ if(raw.roundName)rows.push(['الجولة',raw.roundName]);
+ if(raw.homeTeamFormationName||raw.awayTeamFormationName)rows.push(['التشكيل',(raw.homeTeamFormationName||'-')+' / '+(raw.awayTeamFormationName||'-')]);
+ if(!rows.length)return;
+ var esc=function(s){return String(s).replace(/[<>&]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]})};
+ var el=document.createElement('div');el.id='xdi';
+ el.innerHTML='<div class="hh" style="margin-top:14px"><b>بيانات المباراة</b></div><div style="padding:0 12px"><div style="background:#1b1e2b;border-radius:12px;padding:4px 12px">'+rows.map(function(r){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px"><span style="opacity:.65">'+esc(r[0])+'</span><span style="font-weight:600;text-align:left">'+esc(r[1])+'</span></div>'}).join('')+'</div><div class="empty" style="font-size:12px;padding:8px 2px">المصدر: رابطة الأندية المصرية المحترفة</div></div>';
+ var M2=document.getElementById('main');if(M2)M2.appendChild(el);
+}
+
+new MutationObserver(function(){tag();tnm();vlgo();xd()}).observe(document.documentElement,{childList:true,subtree:true});
 })();
