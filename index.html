@@ -415,7 +415,7 @@ if(l.cup)return [];if(l.src==='tsdb'){try{return [{name:'',rows:await tmTable()}
 return normalizeStandings(await get(B+'/v2/sports/soccer/'+s+'/standings'));}
 const CORE='https://sports.core.api.espn.com/v2/sports/soccer/leagues/',ATH='https://site.web.api.espn.com/apis/common/v3/sports/soccer/athletes/';
 async function leadersOf(slug){
-if((lgOf(slug)||{}).cup)return{year:0,goals:[],assists:[]};
+if((lgOf(slug)||{}).cup){const x=window.VX&&VX.l?await VX.l(slug):null;return x||{year:0,goals:[],assists:[]};}
 if((lgOf(slug)||{}).src){const cd=lgOf(slug).tm||'EGY1';const [g,a]=await Promise.all([tmLeaders('torschuetzenliste/wettbewerb/'+cd),tmLeaders('assistliste/wettbewerb/'+cd)]);return{year:0,goals:g,assists:a,tm:1};}
 const j=await get(B+'/site/v2/sports/soccer/'+slug+'/statistics');
 const pick=n=>{const c=(j.stats||[]).find(x=>x.name===n);return c?(c.leaders||[]).filter(l=>!isIL(((l.athlete||{}).team||{}).displayName)).slice(0,25).map(l=>{const a=l.athlete||{},t=a.team||{},mt=/Matches:\s*(\d+)/.exec(l.displayValue||'');return{id:a.id||'',name:a.displayName||'',team:t.displayName||'',logo:(t.logos&&t.logos[0]&&t.logos[0].href)||'',value:l.value,matches:mt?mt[1]:''};}):[];};
