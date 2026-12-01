@@ -509,7 +509,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const api = apiFetch;
 const stText = m => m.status === 'live' ? `مباشر ${m.clock}` : m.status === 'finished' ? 'انتهت' : new Date(m.date).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
 const SO = (h, a) => h && a && h.so != null && a.so != null ? `<div class="so">(${a.so} : ${h.so})</div>` : ''; const MM = {};
-const BDG = st => st === 'live' ? '<div class="bdg">Live</div>' : (st === 'finished' || st === 'post') ? '<div class="bdg fin">Full-time</div>' : '<div class="bdg">Pre-match</div>';
+const BDG = st => st === 'live' ? '<div class="bdg">مباشر</div>' : (st === 'finished' || st === 'post') ? '<div class="bdg fin">انتهت</div>' : '<div class="bdg pre">لم تبدأ</div>';
 function card(m) {
 MM[m.league + '|' + m.id] = m;
 const sc = m.status === 'upcoming' ? '-' : `${m.away.score ?? 0} : ${m.home.score ?? 0}`;
