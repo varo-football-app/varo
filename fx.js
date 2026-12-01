@@ -232,3 +232,118 @@ VX.l=function(slug){
 };
 }catch(e){}
 })();
+;(function(){
+try{
+var API='https://webws.365scores.com/web/',Q='appTypeId=5&langId=27&timezoneName=Africa/Cairo&userCountryId=21',CUP={'egy.lc':7808};
+var gl=null,glT=0,gc={},mid=null,busy=0,sty=document.createElement('style');
+sty.textContent='#xc365 .cx{background:var(--card);border-radius:12px;padding:6px 12px;margin:0 12px}#xc365 .er{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.18);font-size:13px}#xc365 .er:last-child{border-bottom:0}#xc365 .et{min-width:34px;opacity:.65;direction:ltr;text-align:center}#xc365 .en{flex:1}#xc365 .en small{display:block;opacity:.6;font-size:11px}#xc365 .lh{font-weight:700;padding:8px 0 4px;font-size:14px}#xc365 .lr{display:flex;gap:8px;padding:5px 0;font-size:13px;border-bottom:1px solid rgba(128,128,128,.12)}#xc365 .lr b{min-width:22px;opacity:.7;direction:ltr;text-align:center}#xc365 .lr small{opacity:.6;margin-inline-start:auto}#xc365 .sr{padding:7px 0;font-size:13px}#xc365 .sv{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}#xc365 .sv span:nth-child(2){font-weight:400;opacity:.75}#xc365 .sb{display:flex;height:5px;gap:3px;direction:ltr}#xc365 .sb i{display:block;border-radius:3px;background:rgba(128,128,128,.35)}#xc365 .sb i.w{background:var(--red)}#xc365 .src{text-align:center;font-size:11px;opacity:.55;padding:8px 12px}';
+document.head.appendChild(sty);
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function J(u){return fetch(API+u).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function nz(s){return String(s||'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[\u064B-\u065F\u0640]/g,'').replace(/[^\u0600-\u06FFa-z0-9 ]/gi,' ').toLowerCase().replace(/\s+/g,' ').trim()}
+var STOP={'نادي':1,'فريق':1,'منتخب':1,'sc':1,'fc':1};
+function tk(s){return nz(s).split(' ').map(function(w){return w.replace(/^ال/,'')}).filter(function(w){return w.length>1&&!STOP[w]})}
+function ov(a,b){var A=tk(a),B=tk(b);return A.some(function(w){return B.indexOf(w)>=0})}
+function games(){
+ if(gl&&Date.now()-glT<9e4)return Promise.resolve(gl);
+ var c='&competitions=7808&showOdds=false&games=60';
+ return Promise.all(['games/results/?','games/fixtures/?','games/current/?'].map(function(p){return J(p+Q+c).then(function(d){return d.games||[]}).catch(function(){return[]})})).then(function(r){var m={};r.forEach(function(a){a.forEach(function(g){m[g.id]=g})});gl=Object.keys(m).map(function(k){return m[k]});glT=Date.now();return gl});
+}
+function find(m,L){
+ var t=Date.parse(m.date),b=null,bd=1e18;
+ L.forEach(function(g){
+  var h=g.homeCompetitor.name,a=g.awayCompetitor.name;
+  var ok=(ov(m.home.name,h)&&ov(m.away.name,a))||(ov(m.home.name,a)&&ov(m.away.name,h));
+  if(!ok)return;
+  var d=isFinite(t)?Math.abs(Date.parse(g.startTime)-t):0;
+  if(d<bd){bd=d;b=g}
+ });
+ return (b&&(!isFinite(t)||bd<2*864e5))?b:null;
+}
+function det(id){
+ var c=gc[id];if(c&&Date.now()-c.t<(c.fin?6e5:2e4))return c.p;
+ var p=Promise.all([J('game/?'+Q+'&gameId='+id+'&topBookmaker=0'),J('game/stats/?'+Q+'&games='+id).catch(function(){return null})]).then(function(r){var g=r[0].game;if(gc[id])gc[id].fin=/انتهت|بعد/.test(g.statusText||'');return{g:g,s:r[1]}});
+ gc[id]={t:Date.now(),p:p,fin:0};
+ p.catch(function(){delete gc[id]});
+ return p;
+}
+function html(o){
+ var g=o.g,H=g.homeCompetitor,A=g.awayCompetitor,mem={};
+ (g.members||[]).forEach(function(x){mem[x.id]=x});
+ function nm(id){var x=mem[id];return x?(x.name||x.shortName||''):''}
+ function team(id){return id===H.id?H.name:id===A.id?A.name:''}
+ var out='';
+ var ev=(g.events||[]).slice().sort(function(a,b){return (a.gameTime-b.gameTime)||((a.order||0)-(b.order||0))});
+ var rows=ev.map(function(e){
+  var t=e.eventType||{},ic='',tx='',p=nm(e.playerId),x2=e.extraPlayers&&e.extraPlayers[0]?nm(e.extraPlayers[0]):'';
+  if(t.id===1){var sub=t.subTypeName||'';ic='⚽';tx=p+(/عكس/.test(sub)?' (عكسي)':/جزاء/.test(sub)?' (ركلة جزاء)':'');if(x2&&!/عكس/.test(sub))tx+='<small>صناعة: '+esc(x2)+'</small>';}
+  else if(t.id===2){ic='🟨';tx=p}
+  else if(t.id===3){ic='🟥';tx=p}
+  else if(t.id===1000){ic='🔁';tx=p?('دخل: '+p):'تبديل';if(x2)tx+='<small>خرج: '+esc(x2)+'</small>';}
+  else return '';
+  if(!p&&t.id!==1000)return '';
+  var tt=t.id===1&&1?esc(tx).replace(/&lt;small&gt;/g,'<small>').replace(/&lt;\/small&gt;/g,'</small>'):tx;
+  return '<div class="er"><span class="et">'+esc(e.gameTimeDisplay||e.gameTime+"'")+'</span><span>'+ic+'</span><span class="en">'+fix(tx,p,x2,t)+'<small>'+esc(team(e.competitorId))+'</small></span></div>';
+ }).filter(Boolean);
+ function fix(tx,p,x2,t){
+  if(t.id===1){var sub=t.subTypeName||'';return esc(p)+(/عكس/.test(sub)?' (عكسي)':/جزاء/.test(sub)?' (ركلة جزاء)':'')+(x2&&!/عكس/.test(sub)?'<small>صناعة: '+esc(x2)+'</small>':'')}
+  if(t.id===1000)return (p?'دخل: '+esc(p):'تبديل')+(x2?'<small>خرج: '+esc(x2)+'</small>':'');
+  return esc(p);
+ }
+ if(rows.length)out+='<div class="hh" style="margin-top:14px"><b>أحداث المباراة</b></div><div class="cx">'+rows.join('')+'</div>';
+ function lu(C){
+  var L=C.lineups;if(!L||!L.members||!L.members.length)return '';
+  var st=L.members.filter(function(m){return m.status===1}),sb=L.members.filter(function(m){return m.status===2});
+  if(!st.length)return '';
+  function row(m){var x=mem[m.id]||{};return '<div class="lr"><b>'+esc(x.jerseyNumber!=null?x.jerseyNumber:'')+'</b><span>'+esc(x.name||x.shortName||'')+'</span><small>'+esc((m.position&&m.position.name)||'')+'</small></div>'}
+  return '<div class="lh">'+esc(C.name)+(L.formation?' · '+esc(L.formation):'')+'</div>'+st.map(row).join('')+(sb.length?'<div class="lh" style="font-size:12px;opacity:.75">البدلاء</div>'+sb.map(row).join(''):'');
+ }
+ var lh=lu(H),la=lu(A);
+ if(lh||la)out+='<div class="hh" style="margin-top:14px"><b>التشكيلة</b></div><div class="cx">'+lh+(lh&&la?'<div style="height:10px"></div>':'')+la+'</div>';
+ var S=o.s&&o.s.statistics;
+ if(S&&S.length){
+  var by={},ord=[];
+  S.forEach(function(s){if(!by[s.id]){by[s.id]={n:s.name,o:s.order||0,v:{}};ord.push(s.id)}by[s.id].v[s.competitorId]=s.value});
+  var sr=ord.map(function(k){return by[k]}).filter(function(r){return r.v[H.id]!=null&&r.v[A.id]!=null}).sort(function(a,b){return a.o-b.o}).slice(0,14).map(function(r){
+   var a=parseFloat(r.v[H.id])||0,b=parseFloat(r.v[A.id])||0,t=a+b,pa=t?a/t*100:50;
+   return '<div class="sr"><div class="sv"><span>'+esc(r.v[H.id])+'</span><span>'+esc(r.n)+'</span><span>'+esc(r.v[A.id])+'</span></div><div class="sb"><i class="'+(a>=b?'w':'')+'" style="width:'+pa+'%"></i><i class="'+(b>a?'w':'')+'" style="width:'+(100-pa)+'%"></i></div></div>';
+  });
+  if(sr.length)out+='<div class="hh" style="margin-top:14px"><b>إحصائيات المباراة</b></div><div class="cx"><div class="sv" style="padding-top:8px"><span>'+esc(H.name)+'</span><span></span><span>'+esc(A.name)+'</span></div>'+sr.join('')+'</div>';
+ }
+ if(!out)return '';
+ return out+'<div class="src">المصدر: 365Scores</div>';
+}
+function put(h){
+ var M=document.getElementById('main');if(!M)return;
+ var el=document.getElementById('xc365');
+ if(!h){if(el)el.remove();return}
+ if(!el){el=document.createElement('div');el.id='xc365';var x=document.getElementById('xdi');if(x)M.insertBefore(el,x);else M.appendChild(el)}
+ if(el.dataset.h!==h){el.innerHTML=h;el.dataset.h=h}
+ [].forEach.call(M.children,function(c){
+  var t=c.textContent||'',hid=0;
+  if(/^\s*المصدر لا يوفر أحداث/.test(t)&&h.indexOf('أحداث المباراة')>=0)hid=1;
+  else if(/^\s*التشكيل غير متاح/.test(t)&&h.indexOf('<b>التشكيلة')>=0)hid=1;
+  else if(/تفاصيل المباراة غير متاحة/.test(t)&&c.className==='empty')hid=1;
+  if(hid){c.style.display='none';var p=c.previousElementSibling;if(p&&p.className==='lg')p.style.display='none'}
+ });
+}
+async function run(){
+ if(busy)return;busy=1;
+ try{
+  var d;try{d=detail}catch(e){d=null}
+  if(!d||!CUP[d.slug]){put('');mid=null;return}
+  var key=d.slug+'|'+d.id,m;try{m=MM[key]}catch(e){m=null}
+  if(!m||!m.home||!m.away){return}
+  var id=mid&&mid.k===key?mid.id:null;
+  if(!id){var g=find(m,await games());if(!g)return;id=g.id;mid={k:key,id:id}}
+  var o=await det(id);
+  var d2;try{d2=detail}catch(e){d2=null}
+  if(!d2||d2.slug+'|'+d2.id!==key)return;
+  put(html(o));
+ }catch(e){}finally{busy=0}
+}
+new MutationObserver(function(){run()}).observe(document.getElementById('main')||document.documentElement,{childList:true});
+setInterval(function(){run()},20000);
+run();
+}catch(e){}
+})();
