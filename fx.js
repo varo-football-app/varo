@@ -405,7 +405,7 @@ h+='</div>'});
 M.innerHTML=h||'<div class="empty">لا توجد بيانات</div>'}).catch(function(){M.innerHTML='<div class="empty">تعذر التحميل</div>'})}
 function trfGo(){try{window.SHOWALL=false;article=null;detail=null;lg=null;player=null;club=null;grpIdx=0;hist=[];tab='transfers'}catch(e){}
 document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab==='transfers')});
-var l=document.getElementById('lsel');if(l)l.style.display='none';var q=document.getElementById('q');if(q&&q.parentNode)q.parentNode.style.display='none';
+var l=document.getElementById('lsel');if(l)l.style.display='none';var q=document.getElementById('q');if(q&&q.parentNode)q.parentNode.style.display='none';var ld=document.getElementById('lead');if(ld)ld.style.display='none';
 scrollTo(0,0);trfRender()}
 function trfInit(){var nav=document.querySelector('nav');
 if(!nav)return false;if(nav.querySelector('[data-tab=transfers]'))return true;var b=document.createElement('button');b.dataset.tab='transfers';b.textContent='الانتقالات';nav.insertBefore(b,nav.querySelector('a.fb')||null);
