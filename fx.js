@@ -408,9 +408,11 @@ document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('
 var l=document.getElementById('lsel');if(l)l.style.display='none';var q=document.getElementById('q');if(q&&q.parentNode)q.parentNode.style.display='none';
 scrollTo(0,0);trfRender()}
 function trfInit(){var nav=document.querySelector('nav');
-if(!nav||nav.querySelector('[data-tab=transfers]'))return;var b=document.createElement('button');b.dataset.tab='transfers';b.textContent='الانتقالات';nav.insertBefore(b,nav.querySelector('a.fb')||null);
-b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();trfGo()},true)}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',trfInit);else trfInit();
+if(!nav)return false;if(nav.querySelector('[data-tab=transfers]'))return true;var b=document.createElement('button');b.dataset.tab='transfers';b.textContent='الانتقالات';nav.insertBefore(b,nav.querySelector('a.fb')||null);
+b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();trfGo()},true);return true}
+function trfBoot(n){if(trfInit())return;if((n||0)<80)setTimeout(function(){trfBoot((n||0)+1)},250)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){trfBoot()});else trfBoot();
+addEventListener('load',function(){trfBoot()});
 trfCss();
 }catch(e){}
 })();
