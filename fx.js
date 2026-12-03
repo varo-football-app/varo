@@ -441,3 +441,5 @@ addEventListener('load',function(){rtgBoot()});
 rtgCss();
 }catch(e){}
 })();
+
+;(function(){try{var s=document.createElement('style');s.textContent='html[data-theme=light] #xdi div[style*="#1b1e2b"]{background:#fff!important;border:1px solid rgba(16,20,40,.08)}html[data-theme=light] #xdi div[style*="255,255,255"]{border-bottom-color:rgba(16,20,40,.08)!important}';document.head.appendChild(s)}catch(e){}})();
