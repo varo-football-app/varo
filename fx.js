@@ -407,9 +407,10 @@ function trfGo(){try{window.SHOWALL=false;article=null;detail=null;lg=null;playe
 document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab==='transfers')});
 var l=document.getElementById('lsel');if(l)l.style.display='none';var q=document.getElementById('q');if(q&&q.parentNode)q.parentNode.style.display='none';
 scrollTo(0,0);trfRender()}
-var nav=document.querySelector('nav');
-if(nav&&!nav.querySelector('[data-tab=transfers]')){var b=document.createElement('button');b.dataset.tab='transfers';b.textContent='الانتقالات';nav.insertBefore(b,nav.querySelector('a.fb')||null);
+function trfInit(){var nav=document.querySelector('nav');
+if(!nav||nav.querySelector('[data-tab=transfers]'))return;var b=document.createElement('button');b.dataset.tab='transfers';b.textContent='الانتقالات';nav.insertBefore(b,nav.querySelector('a.fb')||null);
 b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();trfGo()},true)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',trfInit);else trfInit();
 trfCss();
 }catch(e){}
 })();
