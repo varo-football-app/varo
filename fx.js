@@ -390,3 +390,26 @@ VX.m=async function(s,q){
 };
 }catch(e){}
 })();
+// transfers tab (trf)
+(function(){
+try{
+function trfCss(){var s=document.createElement('style');s.textContent='.tfhead{margin:16px 16px 4px;font-size:19px;font-weight:800}.tfsrc{margin:0 16px 10px;color:var(--mut);font-size:12px}.tfc{background:var(--card);margin:10px 16px;border-radius:14px;padding:4px 12px 8px}.tfh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 2px 8px;font-weight:800;font-size:15px;border-bottom:1px solid rgba(128,128,150,.25)}.tfh small{color:var(--mut);font-weight:600;font-size:12px}.tfr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 2px;font-size:14px}.tfr+.tfr{border-top:1px solid rgba(128,128,150,.12)}.tfr b{font-weight:600}.tfr small{color:var(--mut);font-size:12.5px;text-align:left;max-width:55%}.tfn{padding:8px 2px;font-size:13px;color:var(--mut)}html[data-theme=light] .tfc{background:#fff}';document.head.appendChild(s)}
+function trfH(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function trfRender(){var M=document.getElementById('main');M.innerHTML='<div class="empty">جاري التحميل...</div>';
+fetch('transfers.json?x='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+var h='<div class="tfhead">الانتقالات</div><div class="tfsrc">'+trfH(j.season||'')+' · '+trfH(j.credit||'')+'</div>';
+(j.groups||[]).forEach(function(g){h+='<div class="tfc"><div class="tfh"><span>'+trfH(g.club)+'</span><small>'+((g.items&&g.items.length)||'')+'</small></div>';
+if(g.note)h+='<div class="tfn">'+trfH(g.note)+'</div>';
+(g.items||[]).forEach(function(it){h+='<div class="tfr"><b>'+trfH(it.p)+'</b><small>من '+trfH(it.from)+'</small></div>'});
+h+='</div>'});
+M.innerHTML=h||'<div class="empty">لا توجد بيانات</div>'}).catch(function(){M.innerHTML='<div class="empty">تعذر التحميل</div>'})}
+function trfGo(){try{window.SHOWALL=false;article=null;detail=null;lg=null;player=null;club=null;grpIdx=0;hist=[];tab='transfers'}catch(e){}
+document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab==='transfers')});
+var l=document.getElementById('lsel');if(l)l.style.display='none';var q=document.getElementById('q');if(q&&q.parentNode)q.parentNode.style.display='none';
+scrollTo(0,0);trfRender()}
+var nav=document.querySelector('nav');
+if(nav&&!nav.querySelector('[data-tab=transfers]')){var b=document.createElement('button');b.dataset.tab='transfers';b.textContent='الانتقالات';nav.insertBefore(b,nav.querySelector('a.fb')||null);
+b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();trfGo()},true)}
+trfCss();
+}catch(e){}
+})();
