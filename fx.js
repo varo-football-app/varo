@@ -416,3 +416,28 @@ addEventListener('load',function(){trfBoot()});
 trfCss();
 }catch(e){}
 })();
+
+;(function(){
+try{
+function rtgCss(){var s=document.createElement('style');s.textContent='.rtghead{margin:16px 16px 4px;font-size:19px;font-weight:800}.rtgsrc{margin:0 16px 10px;color:var(--mut);font-size:12px}.rtgc{background:var(--card);margin:10px 16px;border-radius:14px;padding:4px 12px}.rtgr{display:flex;align-items:center;gap:10px;padding:9px 2px;font-size:14px}.rtgr+.rtgr{border-top:1px solid rgba(128,128,150,.12)}.rtgr img{width:40px;height:40px;border-radius:50%;background:rgba(128,128,150,.15)}.rtgk{min-width:26px;text-align:center;color:var(--mut);font-weight:700;font-size:13px}.rtgn{flex:1;min-width:0}.rtgn b{display:block;font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rtgn small{color:var(--mut);font-size:12.5px}.rtgv{background:var(--red);color:#fff;font-weight:800;font-size:13.5px;border-radius:9px;padding:4px 8px;min-width:44px;text-align:center}html[data-theme=light] .rtgc{background:#fff}';document.head.appendChild(s)}
+function rtgH(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function rtgRender(){var M=document.getElementById('main');M.innerHTML='<div class="empty">جاري التحميل...</div>';
+fetch('ratings.json?x='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+var h='<div class="rtghead">تقييمات اللاعبين</div><div class="rtgsrc">الدوري المصري 2026/2027 · المصدر: '+rtgH(j.src||'FotMob')+'</div>';
+h+='<div class="rtgc">';
+(j.players||[]).forEach(function(p){h+='<div class="rtgr"><span class="rtgk">'+p.rank+'</span><img loading="lazy" src="'+rtgH(p.img)+'" alt="" onerror="this.style.visibility='+"'hidden'"+'"><span class="rtgn"><b>'+rtgH(p.name)+'</b><small>'+rtgH(p.team)+(p.motm?' · أفضل لاعب في المباراة '+p.motm+' مرات':'')+'</small></span><span class="rtgv">'+Number(p.rating).toFixed(2)+'</span></div>'});
+h+='</div>';
+M.innerHTML=h||'<div class="empty">لا توجد بيانات</div>'}).catch(function(){M.innerHTML='<div class="empty">تعذر التحميل</div>'})}
+function rtgGo(){try{window.SHOWALL=false;article=null;detail=null;lg=null;player=null;club=null;grpIdx=0;hist=[];tab='ratings'}catch(e){}
+document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab==='ratings')});
+var l=document.getElementById('lsel');if(l)l.style.display='none';var q=document.getElementById('q');if(q&&q.parentNode)q.parentNode.style.display='none';var ld=document.getElementById('lead');if(ld)ld.style.display='none';
+scrollTo(0,0);rtgRender()}
+function rtgInit(){var nav=document.querySelector('nav');
+if(!nav)return false;if(nav.querySelector('[data-tab=ratings]'))return true;var b=document.createElement('button');b.dataset.tab='ratings';b.textContent='التقييمات';nav.insertBefore(b,nav.querySelector('a.fb')||null);
+b.addEventListener('click',function(e){e.stopPropagation();e.preventDefault();rtgGo()},true);return true}
+function rtgBoot(n){if(rtgInit())return;if((n||0)<80)setTimeout(function(){rtgBoot((n||0)+1)},250)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){rtgBoot()});else rtgBoot();
+addEventListener('load',function(){rtgBoot()});
+rtgCss();
+}catch(e){}
+})();
