@@ -1,0 +1,186 @@
+{
+ "updated": "2026-12-03T04:30:54Z",
+ "src": "FotMob",
+ "players": [
+  {
+   "rank": 1,
+   "name": "مهند لاشين",
+   "pid": "906944",
+   "rating": 8.01,
+   "team": "بيراميدز",
+   "motm": 4,
+   "img": "https://images.fotmob.com/image_resources/playerimages/906944.png"
+  },
+  {
+   "rank": 2,
+   "name": "محمود ممدوح محمود",
+   "pid": "1504750",
+   "rating": 7.8,
+   "team": "مودرن سبورت",
+   "motm": 3,
+   "img": "https://images.fotmob.com/image_resources/playerimages/1504750.png"
+  },
+  {
+   "rank": 3,
+   "name": "محمد الشيبي",
+   "pid": "825009",
+   "rating": 7.76,
+   "team": "بيراميدز",
+   "motm": 1,
+   "img": "https://images.fotmob.com/image_resources/playerimages/825009.png"
+  },
+  {
+   "rank": 4,
+   "name": "محمود بن طايق",
+   "pid": "1433278",
+   "rating": 7.66,
+   "team": "الزمالك",
+   "motm": 2,
+   "img": "https://images.fotmob.com/image_resources/playerimages/1433278.png"
+  },
+  {
+   "rank": 5,
+   "name": "زيزو",
+   "pid": "532766",
+   "rating": 7.6,
+   "team": "الأهلي",
+   "motm": 3,
+   "img": "https://images.fotmob.com/image_resources/playerimages/532766.png"
+  },
+  {
+   "rank": 5,
+   "name": "أحمد بلحاجي",
+   "pid": "792647",
+   "rating": 7.6,
+   "team": "سيراميكا كليوباترا",
+   "motm": 3,
+   "img": "https://images.fotmob.com/image_resources/playerimages/792647.png"
+  },
+  {
+   "rank": 7,
+   "name": "أحمد سمير محمد",
+   "pid": "614656",
+   "rating": 7.53,
+   "team": "بيراميدز",
+   "motm": 0,
+   "img": "https://images.fotmob.com/image_resources/playerimages/614656.png"
+  },
+  {
+   "rank": 8,
+   "name": "علي حمدي",
+   "pid": "1654527",
+   "rating": 7.52,
+   "team": "البنك الاهلي",
+   "motm": 0,
+   "img": "https://images.fotmob.com/image_resources/playerimages/1654527.png"
+  },
+  {
+   "rank": 9,
+   "name": "عمرو محمود كلاوة",
+   "pid": "1426407",
+   "rating": 7.46,
+   "team": "سيراميكا كليوباترا",
+   "motm": 1,
+   "img": "https://images.fotmob.com/image_resources/playerimages/1426407.png"
+  },
+  {
+   "rank": 10,
+   "name": "إدريسا ثيام",
+   "pid": "1138508",
+   "rating": 7.45,
+   "team": "المقاولون العرب",
+   "motm": 1,
+   "img": "https://images.fotmob.com/image_resources/playerimages/1138508.png"
+  },
+  {
+   "rank": 11,
+   "name": "محمد علاء",
+   "pid": "1689371",
+   "rating": 7.45,
+   "team": "سيراميكا كليوباترا",
+   "motm": 0,
+   "img": "https://images.fotmob.com/image_resources/playerimages/1689371.png"
+  },
+  {
+   "rank": 12,
+   "name": "توفيق محمد",
+   "pid": "1689157",
+   "rating": 7.43,
+   "team": "الأهلي",
+   "motm": 0,
+   "img": "https://images.fotmob.com/image_resources/playerimages/1689157.png"
+  },
+  {
+   "rank": 13,
+   "name": "أحمد رمضان",
+   "pid": "688157",
+   "rating": 7.4,
+   "team": "سيراميكا كليوباترا",
+   "motm": 0,
+   "img": "https://images.fotmob.com/image_resources/playerimages/688157.png"
+  },
+  {
+   "rank": 14,
+   "name": "محمد شحاته",
+   "pid": "1120992",
+   "rating": 7.38,
+   "team": "الزمالك",
+   "motm": 1,
+   "img": "https://images.fotmob.com/image_resources/playerimages/1120992.png"
+  },
+  {
+   "rank": 15,
+   "name": "كريم حافظ",
+   "pid": "560416",
+   "rating": 7.36,
+   "team": "بيراميدز",
+   "motm": 2,
+   "img": "https://images.fotmob.com/image_resources/playerimages/560416.png"
+  },
+  {
+   "rank": 16,
+   "name": "مروان عطية",
+   "pid": "1418549",
+   "rating": 7.36,
+   "team": "الأهلي",
+   "motm": 1,
+   "img": "https://images.fotmob.com/image_resources/playerimages/1418549.png"
+  },
+  {
+   "rank": 17,
+   "name": "أشرف بن شرقي",
+   "pid": "614003",
+   "rating": 7.32,
+   "team": "الأهلي",
+   "motm": 0,
+   "img": "https://images.fotmob.com/image_resources/playerimages/614003.png"
+  },
+  {
+   "rank": 18,
+   "name": "محمد هاني",
+   "pid": "660213",
+   "rating": 7.31,
+   "team": "الأهلي",
+   "motm": 1,
+   "img": "https://images.fotmob.com/image_resources/playerimages/660213.png"
+  },
+  {
+   "rank": 18,
+   "name": "محمد سيد مخلوف",
+   "pid": "978383",
+   "rating": 7.31,
+   "team": "المصري",
+   "motm": 1,
+   "img": "https://images.fotmob.com/image_resources/playerimages/978383.png"
+  },
+  {
+   "rank": 20,
+   "name": "عمر ضياء",
+   "pid": "2154114",
+   "rating": 7.3,
+   "team": "بتروجيت",
+   "motm": 0,
+   "img": "https://images.fotmob.com/image_resources/playerimages/2154114.png"
+  }
+ ]
+}
