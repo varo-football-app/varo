@@ -640,9 +640,10 @@ const IMP = l => /^(eng\.1|esp\.1|ita\.1|ger\.1|fra\.1|eng\.fa|eng\.league_cup|e
 const isEg = m => /مصر|egypt|al[ -]?ahly|zamalek|pyramids|smouha|ismaily|enppi|petrojet|ceramica|el gouna|al masry|modern sport|future fc|pharco|talaea|haras|wadi degla|zed fc|الأهلي|الزمالك|بيراميدز|سموحة|الإسماعيلي|المصري|إنبي|بتروجت|سيراميكا|الجونة/i.test((m.home.name || '') + ' ' + (m.away.name || ''));
 const extra = [];
 rows.forEach(d => { if (EGL(d.league)) d.eg = 1; else { const em = d.matches.filter(isEg); if (em.length) { extra.push({ league: d.league, matches: em, w: Math.min(...em.map(m => W[m.status])), eg: 1 }); d.matches = d.matches.filter(m => !isEg(m)); } if (IMP(d.league)) d.imp = 1; } });
-rows.push(...extra); rows.forEach(d => { d.pr = d.eg ? 0 : d.imp ? 1 : 2; });
+const RKO = ['eng.1', 'egy.1', 'egy.lc', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'caf.champions', 'caf.confed', 'uefa.champions', 'uefa.europa', 'uefa.europa.conf'];
+rows.push(...extra); rows.forEach(d => { d.pr = d.eg ? 0 : d.imp ? 1 : 2; const _i = RKO.indexOf(d.league.slug); d.rk = d.eg ? 1 : (_i < 0 ? 50 + d.pr : _i); });
 const rows2 = rows.filter(d => d.matches.length); rows.length = 0; rows.push(...rows2);
-rows.sort((x, y) => x.w - y.w || x.pr - y.pr);
+rows.sort((x, y) => x.w - y.w || x.rk - y.rk);
 const tot = rows.reduce((n, d) => n + d.matches.length, 0), LIM = 10; let left = (q || window.SHOWALL || tot <= LIM + 2) ? 1e9 : LIM;
 let part;
 if (window.SHOWALL || q) part = rows.map(d => `<div class="lg">${esc(d.league.name)}</div>${d.matches.map(card).join('')}`).join('');
@@ -862,7 +863,7 @@ body = ldBody(j, arr, lg);
 } catch (e) { body = '<div class="empty">تعذر التحميل، حاول مرة أخرى</div>'; }
 if (lg === L.slug) main.innerHTML = head + body;
 }
-const PRIO = ['egy.1', 'egy.lc', 'fifa.world.u17', 'caf.champions', 'caf.confed', 'uefa.champions', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'uefa.europa', 'uefa.europa.conf', 'ksa.1', 'fifa.world', 'fifa.worldq.caf', 'caf.nations', 'uefa.nations', 'fifa.worldq.uefa', 'fifa.cwc', 'conmebol.libertadores', 'afc.champions', 'por.1', 'ned.1', 'tur.1', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'conmebol.sudamericana', 'bra.1', 'arg.1', 'usa.1', 'eng.2', 'fifa.friendly'];
+const PRIO = ['eng.1', 'egy.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'egy.lc', 'caf.champions', 'caf.confed', 'uefa.champions', 'uefa.europa', 'uefa.europa.conf', 'fifa.world.u17', 'ksa.1', 'fifa.world', 'fifa.worldq.caf', 'caf.nations', 'uefa.nations', 'fifa.worldq.uefa', 'fifa.cwc', 'conmebol.libertadores', 'afc.champions', 'por.1', 'ned.1', 'tur.1', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'conmebol.sudamericana', 'bra.1', 'arg.1', 'usa.1', 'eng.2', 'fifa.friendly'];
 let finished = new Set(); const calC = {}, calY = {};
 function isFin(j) { const l = (j.leagues || [])[0] || {}, now = Date.now(), se = l.season || {}; if (se.endDate && Date.parse(se.endDate) < now) return true;
 const cal = l.calendar || [], ent = (cal[0] && cal[0].entries) || []; if (ent.length > 1 && ent.every(e => e.endDate && Date.parse(e.endDate) < now)) return true;
