@@ -79,7 +79,15 @@ function apply(){
     for(var k=0;k<rm.length;k++){ if(rm[k].offsetParent!==null)rn++ }
     var lock=rn<=1;
     if(M.classList.contains('vfsingle')!==lock) M.classList.toggle('vfsingle',lock);
-    if(lock&&row.scrollLeft!==0) row.scrollLeft=0;
+    if(lock){
+      var card=null;
+      for(var j=0;j<rm.length;j++){ if(rm[j].offsetParent!==null){ card=rm[j]; break } }
+      if(card){
+        var cr=card.getBoundingClientRect(), rr=row.getBoundingClientRect();
+        var off=(cr.left+cr.width/2)-(rr.left+rr.width/2);
+        if(Math.abs(off)>8){ try{ card.scrollIntoView({block:'nearest',inline:'center'}) }catch(e){} }
+      }
+    }
   }
   var em=document.getElementById('vf6msg'), shown=0;
   if(ST!=='all'){
