@@ -35,7 +35,7 @@ st.textContent=[
 '#main.vflive .m:not(.live){display:none!important}',
 '#main.vflive .lg{display:none!important}',
 '#main.vffav .m.vfh{display:none!important}',
-'#main.vfsingle .hs.hmr{overflow-x:hidden!important;scroll-snap-type:none!important;touch-action:pan-y!important;justify-content:center}',
+'#main.vfsingle .hs.hmr{overflow-x:hidden!important;scroll-snap-type:none!important;touch-action:pan-y!important}',
 '#main.vfsingle .hs.hmr>*{scroll-snap-align:none!important}',
 '#vf6msg{text-align:center;color:var(--mut);padding:30px 18px;font-size:14px;line-height:1.9}',
 '#vf6msg button{margin-top:12px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-weight:800;font-size:13.5px;display:inline-block}'
