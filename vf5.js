@@ -95,7 +95,9 @@ function run(){
   if(h&&h.detail){ fixLineup(M); infoCard() }
 }
 var T=null;
-new MutationObserver(function(){ clearTimeout(T); T=setTimeout(run,120) }).observe(document.body,{childList:true,subtree:true});
-addEventListener('hashchange',function(){ clearTimeout(T); T=setTimeout(run,160) },true);
+function kick(){ if(T)return; T=setTimeout(function(){T=null;run()},140) }
+new MutationObserver(kick).observe(document.body,{childList:true,subtree:true});
+addEventListener('hashchange',kick,true);
+setInterval(run,700);
 if(document.readyState!=='loading')run(); else document.addEventListener('DOMContentLoaded',run);
 })();
