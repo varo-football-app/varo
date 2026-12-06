@@ -35,6 +35,8 @@ st.textContent=[
 '#main.vflive .m:not(.live){display:none!important}',
 '#main.vflive .lg{display:none!important}',
 '#main.vffav .m.vfh{display:none!important}',
+'#main.vfsingle .hs.hmr{overflow-x:hidden!important;scroll-snap-type:none!important;touch-action:pan-y!important}',
+'#main.vfsingle .hs.hmr>*{scroll-snap-align:none!important}',
 '#vf6msg{text-align:center;color:var(--mut);padding:30px 18px;font-size:14px;line-height:1.9}',
 '#vf6msg button{margin-top:12px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-weight:800;font-size:13.5px;display:inline-block}'
 ].join('');
@@ -71,6 +73,14 @@ function apply(){
   var M=document.getElementById('main'); if(!M)return 0;
   setCls(M,'vflive',ST==='live'); setCls(M,'vffav',ST==='fav');
   if(ST==='fav')markFavs(M,favs());
+  var row=M.querySelector('.hs.hmr');
+  if(row){
+    var rm=row.querySelectorAll('.m'), rn=0;
+    for(var k=0;k<rm.length;k++){ if(rm[k].offsetParent!==null)rn++ }
+    var lock=rn<=1;
+    if(M.classList.contains('vfsingle')!==lock) M.classList.toggle('vfsingle',lock);
+    if(lock&&row.scrollLeft!==0) row.scrollLeft=0;
+  }
   var em=document.getElementById('vf6msg'), shown=0;
   if(ST!=='all'){
     var ms=M.querySelectorAll('.m');
