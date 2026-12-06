@@ -1,7 +1,7 @@
 /* VARO additions 6: stable filter bar, home tab icon, match info, lineup gating */
 ;(function(){
 if(window.__vf6)return; window.__vf6=1;
-var FK='varo_favs', ST='all', triedToday=false, lastView=null, T=null;
+var FK='varo_favs', ST='all', triedToday=false, lastView=null, T=null, LASTINS=0;
 function favs(){try{var o=JSON.parse(localStorage.getItem(FK)||'{}');return (o&&typeof o==='object')?o:{}}catch(e){return {}}}
 function hash(){try{return JSON.parse(decodeURIComponent((location.hash||'').replace(/^#/,'')))||{}}catch(e){return {}}}
 function viewKey(h){ if(!h)return ''; if(h.detail)return 'd'+h.detail.id; if(h.club)return 'c'+h.club.slug; return h.tab||'' }
@@ -9,6 +9,20 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return
 var STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l2.5 5.1 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z"/></svg>';
 var DOT='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="6"/></svg>';
 var HOME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 10.6 12 3.7l8.4 6.9"/><path d="M5.8 9.7V20h12.4V9.7"/><path d="M9.9 20v-5.5h4.2V20"/></svg>';
+
+/* stop legacy churn loops: identical decoding writes, hidden legacy bar rebuilds */
+try{
+  var DD=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'decoding');
+  if(DD&&DD.set){ Object.defineProperty(HTMLImageElement.prototype,'decoding',{configurable:true,get:DD.get,set:function(v){ if(this.getAttribute('decoding')===String(v))return; return DD.set.call(this,v) }}); }
+}catch(e){}
+try{
+  var IH=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML');
+  if(IH&&IH.set){ Object.defineProperty(Element.prototype,'innerHTML',{configurable:true,get:IH.get,set:function(v){ var id=this.id; if(id==='vfbar'||id==='vfempty')return; return IH.set.call(this,v) }}); }
+}catch(e){}
+try{
+  var IAE=Element.prototype.insertAdjacentElement;
+  if(IAE){ Element.prototype.insertAdjacentElement=function(pos,el){ if(el&&el.id==='vfbar')return null; return IAE.call(this,pos,el) }; }
+}catch(e){}
 
 var st=document.createElement('style'); st.id='vf6css';
 st.textContent=[
@@ -34,7 +48,7 @@ function buildBar(){
     bar=document.createElement('div'); bar.id='vfb';
     bar.innerHTML='<button type="button" data-vfb="all">كل المباريات</button><button type="button" data-vfb="live">'+DOT+' مباشر الآن</button><button type="button" data-vfb="fav">'+STAR+' المفضلة</button>';
   }
-  if(bar.previousElementSibling!==dbar) dbar.insertAdjacentElement('afterend',bar);
+  if(bar.previousElementSibling!==dbar && Date.now()-LASTINS>800){ dbar.insertAdjacentElement('afterend',bar); LASTINS=Date.now() }
   var bs=bar.querySelectorAll('button');
   for(var i=0;i<bs.length;i++){
     var want=bs[i].getAttribute('data-vfb')===ST;
