@@ -1,4 +1,4 @@
-const C='varo-v96',SHELL=['./','index.html','fx.js','transfers.json','ratings.json','manifest.webmanifest','1-icon-192.png','2-icon-512.png','6-favicon.ico'];
+const C='varo-v97',SHELL=['./','index.html','fx.js','transfers.json','ratings.json','manifest.webmanifest','1-icon-192.png','2-icon-512.png','6-favicon.ico'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener('fetch',e=>{
