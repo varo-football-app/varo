@@ -35,7 +35,7 @@ st.textContent=[
 '#main.vflive .m:not(.live){display:none!important}',
 '#main.vflive .lg{display:none!important}',
 '#main.vffav .m.vfh{display:none!important}',
-'#main.vfsingle .hs.hmr{overflow-x:hidden!important;scroll-snap-type:none!important;touch-action:pan-y!important}',
+'#main.vfsingle .hs.hmr{overflow-x:hidden!important;scroll-snap-type:none!important;touch-action:pan-y!important;justify-content:center}',
 '#main.vfsingle .hs.hmr>*{scroll-snap-align:none!important}',
 '#vf6msg{text-align:center;color:var(--mut);padding:30px 18px;font-size:14px;line-height:1.9}',
 '#vf6msg button{margin-top:12px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:9px 20px;font:inherit;font-weight:800;font-size:13.5px;display:inline-block}'
@@ -75,18 +75,17 @@ function apply(){
   if(ST==='fav')markFavs(M,favs());
   var row=M.querySelector('.hs.hmr');
   if(row){
-    var rm=row.querySelectorAll('.m'), rn=0;
-    for(var k=0;k<rm.length;k++){ if(rm[k].offsetParent!==null)rn++ }
+    var rm=row.querySelectorAll('.m'), rn=0, k, q;
+    for(k=0;k<rm.length;k++){ if(getComputedStyle(rm[k]).display!=='none')rn++ }
     var lock=rn<=1;
     if(M.classList.contains('vfsingle')!==lock) M.classList.toggle('vfsingle',lock);
-    if(lock){
-      var card=null;
-      for(var j=0;j<rm.length;j++){ if(rm[j].offsetParent!==null){ card=rm[j]; break } }
-      if(card){
-        var cr=card.getBoundingClientRect(), rr=row.getBoundingClientRect();
-        var off=(cr.left+cr.width/2)-(rr.left+rr.width/2);
-        if(Math.abs(off)>8){ try{ card.scrollIntoView({block:'nearest',inline:'center'}) }catch(e){} }
-      }
+    var kids=row.children;
+    for(k=0;k<kids.length;k++){
+      var el=kids[k], has=false;
+      var sub=(el.classList&&el.classList.contains('m'))?[el]:el.querySelectorAll('.m');
+      for(q=0;q<sub.length;q++){ if(getComputedStyle(sub[q]).display!=='none'){ has=true; break } }
+      var want=(lock&&!has)?'none':'';
+      if(el.style.display!==want) el.style.display=want;
     }
   }
   var em=document.getElementById('vf6msg'), shown=0;
