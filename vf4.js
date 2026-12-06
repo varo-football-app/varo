@@ -74,7 +74,8 @@ function todayFallback(){
 }
 
 function render(){ buildBar(); apply(); todayFallback() }
-function run(){ clearTimeout(TM); TM=setTimeout(render,90) }
+function run(){ if(TM)return; TM=setTimeout(function(){TM=null;render()},120) }
+setInterval(render,600);
 
 document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target.closest('[data-vf4]'):null; if(!t)return;
