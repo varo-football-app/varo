@@ -175,7 +175,7 @@ def _stale(c):
     if MD_RE.search(t) and age > 3: return True
     return False
 cand = [c for c in cand if not _stale(c)]
-LIVE_RE = re.compile(r'\blive\b', re.I)
+LIVE_RE = re.compile(r'\blive\b|\blivestream|\bliveblog', re.I)
 cand = [c for c in cand if not LIVE_RE.search(c['src_title'])]
 cand.sort(key=lambda c: c["ts"], reverse=True)
 rw = json.load(open("rewrites.json", encoding="utf-8")) if os.path.exists("rewrites.json") else {}
@@ -205,6 +205,6 @@ except Exception:
     old = None
 if old != res and (res["egypt"] or res["world"]):
     res["updated"] = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
-    json.dump(res, open("news.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(res, open("news.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("updated", len(res["egypt"]), len(res["world"]), file=sys.stderr)
 print("pending rewrite:", [c["id"] for c in cand if c["id"] not in rw], file=sys.stderr)
