@@ -714,3 +714,12 @@ addEventListener('hashchange',function(){ var s=document.getElementById('vmore')
 new MutationObserver(run).observe(document.body,{childList:true,subtree:true});
 if(document.readyState!=='loading')run(); else document.addEventListener('DOMContentLoaded',run);
 })();
+
+/* auto update: pick up new service worker without a manual reload */
+;(function(){ if(window.__vua)return; window.__vua=1; if(!('serviceWorker' in navigator))return;
+var hadCtl=!!navigator.serviceWorker.controller, done=false;
+navigator.serviceWorker.addEventListener('controllerchange',function(){ if(done)return; if(!hadCtl){ hadCtl=true; return } done=true; location.reload() });
+function chk(){ try{ navigator.serviceWorker.getRegistration().then(function(r){ if(r&&r.update) r.update().catch(function(){}) }).catch(function(){}) }catch(e){} }
+addEventListener('load',function(){ setTimeout(chk,2500) });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chk() });
+})();
