@@ -559,7 +559,7 @@ async function domNews() { try { const r = await fetch('news.json?v=' + (window.
 async function worldNews() { await domNews(); return _wd || []; }
 async function apiFetch(u0){const [u,qs]=u0.split('?');const q=new URLSearchParams(qs||'').get('date');
 if(u==='/api/leagues')return LEAGUES;
-if(u==='/api/matches'){const PRI=['egy.1','egy.lc','caf.champions','caf.confed','uefa.champions','uefa.europa','uefa.europa.conf','eng.1','esp.1','ita.1','ger.1','fra.1','ksa.1'],key=String(q||''),run=async l=>{try{const m=await matchesOf(l.slug,q);return m.length?{league:l,matches:m}:null}catch(e){return null}};window._mcR=window._mcR||{};window._mcP=window._mcP||{};
+if(u==='/api/matches'){const PRI=['egy.1','egy.lc','caf.champions','caf.confed','uefa.champions','uefa.europa','uefa.europa.conf','eng.1','esp.1','ita.1','ger.1','fra.1','ksa.1','fifa.world.u17'],key=String(q||''),run=async l=>{try{const m=await matchesOf(l.slug,q);return m.length?{league:l,matches:m}:null}catch(e){return null}};window._mcR=window._mcR||{};window._mcP=window._mcP||{};
 const OLD=(window._mcR[key]&&window._mcR[key].v)||[];
 if(window._mcR[key]&&Date.now()-window._mcR[key].t<25000)return window._mcR[key].v;
 const pri=(await Promise.all(LEAGUES.filter(l=>PRI.includes(l.slug)).map(run))).filter(Boolean);
