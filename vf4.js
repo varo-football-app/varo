@@ -226,7 +226,7 @@ function boot(){ watch(); sync(); if(!document.getElementById('main')&&tries++<2
 if(document.readyState!=='loading')boot(); else document.addEventListener('DOMContentLoaded',boot);
 })();
 
-/* VARO: Facebook follow bar on the matches/live screen (same element as the tournaments screen) */
+/* VARO: matches/live screen — Facebook follow bar, and the footer follow block hidden (same as the tournaments screen) */
 ;(function(){
 if(window.__vfbf)return; window.__vfbf=1;
 var FB='https://www.facebook.com/profile.php?id=61596525194911';
@@ -234,17 +234,16 @@ var IC_FB='<svg class="fbg" viewBox="0 0 24 24" fill="currentColor"><path d="M24
 var IC_CH='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 function mk(){var a=document.createElement('a');a.className='lt-fw';a.href=FB;a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=IC_FB+'<span><b>تابع ڤارو على فيسبوك</b><i>أخبار ونتائج كل يوم على صفحتنا</i></span><em>'+IC_CH+'</em>';return a}
 function tabNow(){var b=document.querySelector('nav button.on');return b?b.getAttribute('data-tab'):''}
+function style(){if(document.getElementById('vf-fb'))return;var s=document.createElement('style');s.id='vf-fb';s.textContent='body.vf-match .ft{display:none}';document.head.appendChild(s)}
 function ensure(){
   var m=document.getElementById('main'); if(!m)return;
-  if(tabNow()!=='matches')return;
+  var isM=tabNow()==='matches';
+  document.body.classList.toggle('vf-match',isM);
+  if(!isM)return;
   if(m.querySelector('.lt-fw'))return;
   if(!m.querySelector('#list'))return;
   m.appendChild(mk());
 }
-function boot(){
-  var m=document.getElementById('main'); if(!m)return;
-  new MutationObserver(function(){try{ensure()}catch(e){}}).observe(m,{childList:true});
-  ensure();
-}
+function boot(){style();var m=document.getElementById('main');if(!m)return;new MutationObserver(function(){try{ensure()}catch(e){}}).observe(m,{childList:true});ensure()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
