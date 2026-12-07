@@ -754,3 +754,12 @@ async function tick(){
 setInterval(tick, IV);
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(tick,900) });
 })();
+
+/* keep the chosen filter chip across auto re-renders */
+;(function(){ if(window.__vfbk)return; window.__vfbk=1;
+var want=null, skip=0;
+function active(){ var b=document.querySelector('#vfb button.on'); return b?(b.getAttribute('data-vfb')||''):null }
+document.addEventListener('click',function(e){ try{ var b=e.target.closest&&e.target.closest('#vfb button'); if(b){ want=b.getAttribute('data-vfb')||''; skip=Date.now()+900 } }catch(_){} },true);
+function check(){ if(!want||want==='all')return; if(Date.now()<skip)return; if(active()===want)return; var b=document.querySelector('#vfb button[data-vfb="'+want+'"]'); if(b){ skip=Date.now()+900; b.click() } }
+setInterval(check,1500);
+})();
