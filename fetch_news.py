@@ -208,3 +208,5 @@ if old != res and (res["egypt"] or res["world"]):
     json.dump(res, open("news.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("updated", len(res["egypt"]), len(res["world"]), file=sys.stderr)
 print("pending rewrite:", [c["id"] for c in cand if c["id"] not in rw], file=sys.stderr)
+
+# rebuild trigger 2026-12-07T19:56Z
