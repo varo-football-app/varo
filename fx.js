@@ -723,3 +723,34 @@ function chk(){ try{ navigator.serviceWorker.getRegistration().then(function(r){
 addEventListener('load',function(){ setTimeout(chk,2500) });
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible') chk() });
 })();
+
+/* live auto-refresh: keep live scores and minutes current without a reload */
+;(function(){ if(window.__vup)return; window.__vup=1;
+var IV=60000, busy=false;
+function today(){ var d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0') }
+function wants(){ try{ var M=document.getElementById('main'); return !!(M&&(M.querySelector('.m.live')||M.classList.contains('vflive'))) }catch(e){ return false } }
+function sig(v){ var o=[]; (v||[]).forEach(function(g){ (g.matches||[]).forEach(function(m){ if(m.status==='live') o.push(m.id+':'+(m.home&&m.home.score)+'-'+(m.away&&m.away.score)+':'+m.clock) }) }); return o.sort().join('|') }
+async function tick(){
+  if(document.hidden||busy) return;
+  if(!wants()) return;
+  if(typeof matchesOf!=='function'||typeof render!=='function') return;
+  var key=today(), c=window._mcR&&window._mcR[key];
+  if(!c||!c.v) return;
+  var slugs=c.v.filter(function(g){ return (g.matches||[]).some(function(m){ return m.status==='live' }) }).map(function(g){ return g.league.slug });
+  if(!slugs.length) return;
+  busy=true;
+  try{
+    var out=await Promise.all(slugs.map(function(s){ return matchesOf(s,key).catch(function(){ return null }) }));
+    var map={}; slugs.forEach(function(s,i){ if(out[i]&&out[i].length) map[s]=out[i] });
+    if(Object.keys(map).length){
+      c.v.forEach(function(g){ if(map[g.league.slug]) g.matches=map[g.league.slug] });
+      c.t=Date.now(); window._mcP[key]=1;
+      var s2=sig(c.v);
+      if(s2!==window.__vsig){ window.__vsig=s2; window.SILENT=true; try{ await Promise.resolve(render()) } finally { window.SILENT=false } }
+    }
+  }catch(e){ window.SILENT=false }
+  finally{ busy=false }
+}
+setInterval(tick, IV);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) setTimeout(tick,900) });
+})();
