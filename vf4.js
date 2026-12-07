@@ -225,3 +225,26 @@ var tries=0;
 function boot(){ watch(); sync(); if(!document.getElementById('main')&&tries++<20)setTimeout(boot,500) }
 if(document.readyState!=='loading')boot(); else document.addEventListener('DOMContentLoaded',boot);
 })();
+
+/* VARO: Facebook follow bar on the matches/live screen (same element as the tournaments screen) */
+;(function(){
+if(window.__vfbf)return; window.__vfbf=1;
+var FB='https://www.facebook.com/profile.php?id=61596525194911';
+var IC_FB='<svg class="fbg" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.7 4.53-4.7 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg>';
+var IC_CH='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+function mk(){var a=document.createElement('a');a.className='lt-fw';a.href=FB;a.target='_blank';a.rel='noopener noreferrer';a.innerHTML=IC_FB+'<span><b>تابع ڤارو على فيسبوك</b><i>أخبار ونتائج كل يوم على صفحتنا</i></span><em>'+IC_CH+'</em>';return a}
+function tabNow(){var b=document.querySelector('nav button.on');return b?b.getAttribute('data-tab'):''}
+function ensure(){
+  var m=document.getElementById('main'); if(!m)return;
+  if(tabNow()!=='matches')return;
+  if(m.querySelector('.lt-fw'))return;
+  if(!m.querySelector('#list'))return;
+  m.appendChild(mk());
+}
+function boot(){
+  var m=document.getElementById('main'); if(!m)return;
+  new MutationObserver(function(){try{ensure()}catch(e){}}).observe(m,{childList:true});
+  ensure();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
