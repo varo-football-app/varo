@@ -743,9 +743,9 @@ async function tick(){
     var out=await Promise.all(slugs.map(function(s){ return matchesOf(s,key).catch(function(){ return null }) }));
     var map={}; slugs.forEach(function(s,i){ if(out[i]&&out[i].length) map[s]=out[i] });
     if(Object.keys(map).length){
-      c.v.forEach(function(g){ if(map[g.league.slug]) g.matches=map[g.league.slug] });
-      c.t=Date.now(); window._mcP[key]=1;
-      var s2=sig(c.v);
+      var cur=window._mcR&&window._mcR[key]; if(!cur||!cur.v)return; cur.v.forEach(function(g){ if(map[g.league.slug]) g.matches=map[g.league.slug] });
+      
+      var s2=sig(cur.v);
       if(s2!==window.__vsig){ window.__vsig=s2; window.SILENT=true; try{ await Promise.resolve(render()) } finally { window.SILENT=false } }
     }
   }catch(e){ window.SILENT=false }
