@@ -736,7 +736,7 @@ const el = $('#list'); if (!el) return; const q = norm(searchQ);
 const rows = allDay.filter(d => league === 'all' || d.league.slug === league).map(d => { const lgHit = q && norm(d.league.name).includes(q); return { league: d.league, matches: !q || lgHit ? d.matches : d.matches.filter(m => norm(m.home.name).includes(q) || norm(m.away.name).includes(q)) }; }).filter(d => d.matches.length);
 const W = { live: 0, upcoming: 1, finished: 2 };
 rows.forEach(d => { d.matches = [...d.matches].sort((x, y) => W[x.status] - W[y.status] || (x.status === 'finished' ? new Date(y.date) - new Date(x.date) : new Date(x.date) - new Date(y.date))); d.w = Math.min(...d.matches.map(m => W[m.status])); });
-const IMP = l => /^(eng\.1|esp\.1|ita\.1|ger\.1|fra\.1|eng\.fa|eng\.league_cup|esp\.copa_del_rey|ita\.coppa_italia|ger\.dfb_pokal|fra\.coupe_de_france|fifa\.worldq\.caf|caf\.|uefa\.champions|uefa\.europa|uefa\.super_cup)/.test(l.slug), EGL = l => /^egy\./.test(l.slug);
+const IMP = l => /^(fifa\.world(\.u17)?|eng\.1|esp\.1|ita\.1|ger\.1|fra\.1|eng\.fa|eng\.league_cup|esp\.copa_del_rey|ita\.coppa_italia|ger\.dfb_pokal|fra\.coupe_de_france|fifa\.worldq\.caf|caf\.|uefa\.champions|uefa\.europa|uefa\.super_cup)/.test(l.slug), EGL = l => /^egy\./.test(l.slug);
 const isEg = m => /مصر|egypt|al[ -]?ahly|zamalek|pyramids|smouha|ismaily|enppi|petrojet|ceramica|el gouna|al masry|modern sport|future fc|pharco|talaea|haras|wadi degla|zed fc|الأهلي|الزمالك|بيراميدز|سموحة|الإسماعيلي|المصري|إنبي|بتروجت|سيراميكا|الجونة/i.test((m.home.name || '') + ' ' + (m.away.name || ''));
 const extra = [];
 rows.forEach(d => { if (EGL(d.league)) d.eg = 1; else { const em = d.matches.filter(isEg); if (em.length) { extra.push({ league: d.league, matches: em, w: Math.min(...em.map(m => W[m.status])), eg: 1 }); d.matches = d.matches.filter(m => !isEg(m)); } if (IMP(d.league)) d.imp = 1; } });
@@ -747,7 +747,7 @@ rows.sort((x, y) => x.w - y.w || x.rk - y.rk);
 const tot = rows.reduce((n, d) => n + d.matches.length, 0), LIM = 10; let left = (q || window.SHOWALL || tot <= LIM + 2) ? 1e9 : LIM;
 let part;
 if (window.SHOWALL || q) part = rows.map(d => `<div class="lg">${esc(d.league.name)}</div>${d.matches.map(card).join('')}`).join('');
-else { const use = rows.some(d => d.pr < 2) ? rows.filter(d => d.pr < 2) : rows, LIM2 = 8, grp = []; let used = 0;
+else { const LV = d => d.matches.some(m => m.status === "live"), use = rows.some(d => d.pr < 2 || LV(d)) ? rows.filter(d => d.pr < 2 || LV(d)) : rows, LIM2 = 8, grp = []; let used = 0;
 for (const d of use) { if (used >= LIM2) break; const take = Math.max(1, Math.min(LIM2 - used, d.matches.length)); grp.push({ l: d.league, ms: d.matches.slice(0, take), n: d.matches.length }); used += take; }
 part = grp.length ? `<div class="hh"><span class="hhi">${IC_MATCH}</span><b>المباريات</b><a data-seeall="1">عرض الكل (${tot})</a></div>` + grp.map(g => `<div class="hgrp"><div class="lghd"><span class="lgi">${IC_MATCH}</span><b>${esc(g.l.name)}</b><span class="lgc">${AR_N(g.n)}</span></div>${g.ms.map(card).join('')}</div>`).join('') : ''; }
 el.innerHTML = part ||
