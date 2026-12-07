@@ -88,6 +88,22 @@ function apply(){
       if(el.style.display!==want) el.style.display=want;
     }
   }
+  var wrap=M.querySelector('.hgrp')?M.querySelector('.hgrp').parentElement:null, anyLive=false;
+  if(wrap){
+    var grps=wrap.querySelectorAll('.hgrp');
+    for(var gi=0;gi<grps.length;gi++){
+      var gr=grps[gi], cs=gr.querySelectorAll('.m'), has=false;
+      for(var ci=0;ci<cs.length;ci++){ if(getComputedStyle(cs[ci]).display!=='none'){ has=true; break } }
+      if(has)anyLive=true;
+      var gw=(ST==='live'&&!has)?'none':'';
+      if(gr.style.display!==gw)gr.style.display=gw;
+    }
+    var sl=wrap.querySelector('.hh a[data-seeall]');
+    var sw2=(ST==='live')?'none':'';
+    if(sl&&sl.style.display!==sw2)sl.style.display=sw2;
+    var ww=(ST==='live'&&!anyLive)?'none':'';
+    if(wrap.style.display!==ww)wrap.style.display=ww;
+  }
   var em=document.getElementById('vf6msg'), shown=0;
   if(ST!=='all'){
     var ms=M.querySelectorAll('.m');
