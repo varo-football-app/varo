@@ -175,7 +175,7 @@ def _stale(c):
     if MD_RE.search(t) and age > 3: return True
     return False
 cand = [c for c in cand if not _stale(c)]
-LIVE_RE = re.compile(r'live', re.I)
+LIVE_RE = re.compile(r'\blive\b', re.I)
 cand = [c for c in cand if not LIVE_RE.search(c['src_title'])]
 cand.sort(key=lambda c: c["ts"], reverse=True)
 rw = json.load(open("rewrites.json", encoding="utf-8")) if os.path.exists("rewrites.json") else {}
