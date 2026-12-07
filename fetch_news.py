@@ -175,6 +175,8 @@ def _stale(c):
     if MD_RE.search(t) and age > 3: return True
     return False
 cand = [c for c in cand if not _stale(c)]
+LIVE_RE = re.compile(r'live', re.I)
+cand = [c for c in cand if not LIVE_RE.search(c['src_title'])]
 cand.sort(key=lambda c: c["ts"], reverse=True)
 rw = json.load(open("rewrites.json", encoding="utf-8")) if os.path.exists("rewrites.json") else {}
 res = {"egypt": [], "world": [], "arab": []}
@@ -191,8 +193,6 @@ try:
         _have = {x["id"] for x in res[_g]} | {x["title"] for x in res[_g]}
         for x in _o.get(_g, []):
             if x["id"] in _have or x["title"] in _have or not x.get("ts") or x["ts"] < _cut or IL_RE.search(x["title"] + " " + x["body"]): continue
-            _c = {"src_title": x["title"], "text": "", "ts": x["ts"]}
-            if _stale(_c): continue
             res[_g].append(x)
         res[_g].sort(key=lambda x: x["ts"], reverse=True)
 except Exception as e:
