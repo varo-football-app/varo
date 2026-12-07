@@ -113,7 +113,7 @@ function apply(){
     if(!em){ em=document.createElement('div'); em.id='vf6msg' }
     var want=(ST==='live'?'لا مباريات مباشرة الآن':'لا مباريات لفرقك المفضلة في هذا اليوم')+'<br><button type="button" data-vfb="all">عرض كل المباريات</button>';
     if(em.innerHTML!==want)em.innerHTML=want;
-    if(em.parentNode!==M)M.appendChild(em);
+    if(em.parentNode!==M){ if(wrap&&wrap.parentNode===M)M.insertBefore(em,wrap.nextSibling); else M.appendChild(em) }
     if(em.style.display==='none')em.style.display='';
   }else if(em&&em.style.display!=='none'){ em.style.display='none' }
   return shown;
