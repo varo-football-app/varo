@@ -1356,4 +1356,4 @@ function say(){if(!tt){tt=document.createElement('div');tt.style.cssText='positi
 function pg(s){hg=1;history.pushState(Object.assign({},s,{g:1,i:1}),'',location.href)}
 saveState=function(){if(busy)return;var o=curO(),s=history.state;if(hg&&s&&!s.ov&&s.i>1&&H(o)&&!H(s.o)){busy=1;setTimeout(function(){busy=0},500);history.go(-(s.i-1));return}return ss.apply(this,arguments)};
 addEventListener('popstate',function(e){var s=e.state;if(!s||s.ov||!H(s.o)||s.g)return;if(s.i===0){if(armed&&Date.now()-armed<2200){armed=0;history.back();return}armed=Date.now();say();pg(s);return}if(hg&&s.i>1){busy=1;setTimeout(function(){busy=0},500);history.go(-(s.i-1))}});
-setTimeout(function(){var s=history.state;if(s&&!s.g&&!s.i&&H(s.o)&&!hg)pg(s)},1500)})();</script></body></html>
+setTimeout(function(){var s=history.state;if(s&&!s.g&&!s.i&&H(s.o)&&!hg)pg(s)},1500)})();</script><script data-goatcounter="https://varo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
