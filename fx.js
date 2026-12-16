@@ -767,10 +767,10 @@ setInterval(check,1500);
 if(!window.VX)return;
 var EP='https://egypl-api.azurewebsites.net/',LIB='https://library.egyptianproleague.com/',AUTH={'egy.1':1,'egy.lc':3},tl=null,TC={};
 function tlogos(){return tl||(tl=fetch(EP+'Teams?PageSize=40').then(function(r){return r.json()}).then(function(j){var m={};(j.items||[]).forEach(function(t){if(t&&t.externalId!=null)m[String(t.externalId)]={n:t.name||'',l:t.logo?LIB+t.logo:''}});return m}).catch(function(){tl=null;return {}}))}
-function stt(m){var h=(m.matchStatusHistory||[]),s=h.length?h[h.length-1]:null,nam=s?(s.matchStatusName||''):'';
-if(/انتهت|ركلات/.test(nam))return 'finished';
-if(/لم تبدأ|مؤجل|تأجل|ملغ/.test(nam))return 'upcoming';
-return nam?'live':'upcoming';}
+function stt(m){var c=(m.currentMatchStatus||{}).matchStatusName||'';if(!c){var h=(m.matchStatusHistory||[]),s=h.length?h[h.length-1]:null;c=s?(s.matchStatusName||''):'';}
+if(/انتهت|ركلات/.test(c))return 'finished';
+if(/لم تبدأ|مؤجل|تأجل|ملغ|قليل|بعد/.test(c))return 'upcoming';
+return c?'live':'upcoming';}
 VX.t=async function(s,id){
 var a=AUTH[s];if(!a)return null;
 var k=s+'|'+id,c=TC[k];if(c&&Date.now()-c.t<600000)return c.v;
