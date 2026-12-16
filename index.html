@@ -325,6 +325,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 { slug: 'global.gulf_cup', name: 'كأس الخليج العربي (منتخبات)' },
 { slug: 'caf.champions', name: 'دوري أبطال أفريقيا' },
 { slug: 'caf.confed', name: 'كأس الكونفدرالية الأفريقية' },
+{ slug: 'fifa.intercontinental_cup', name: 'كأس إنتركونتيننتال' },
+{ slug: 'caf.nations_qual', name: 'تصفيات كأس أمم أفريقيا' },
 { slug: 'uefa.champions', name: 'دوري أبطال أوروبا' },
 { slug: 'uefa.europa', name: 'الدوري الأوروبي' },
 { slug: 'uefa.europa.conf', name: 'المؤتمر الأوروبي' },
@@ -996,12 +998,12 @@ finished = new Set(r.filter(x => x.status === 'fulfilled' && x.value[1]).map(x =
 function leaguesOrdered() { const r = s => { const i = PRIO.indexOf(s); return i < 0 ? 999 : i; }; return leagues.map((l, i) => [l, i]).sort((a, b) => r(a[0].slug) - r(b[0].slug) || a[1] - b[1])
 .map(x => x[0]).filter(l => !finished.has(l.slug) || l.slug === lg); }
 const LGRP = [
-['أفريقيا', ['egy.1', 'egy.lc', 'mar.1', 'alg.1', 'tun.1', 'rsa.1', 'caf.champions', 'caf.confed', 'caf.nations', 'fifa.worldq.caf']],
+['أفريقيا', ['egy.1', 'egy.lc', 'mar.1', 'alg.1', 'tun.1', 'rsa.1', 'caf.champions', 'caf.confed', 'caf.nations', 'fifa.worldq.caf', 'caf.nations_qual']],
 ['آسيا والخليج', ['ksa.1', 'uae.1', 'qat.1', 'irq.1', 'ksa.kings.cup', 'global.gulf_cup', 'afc.champions', 'afc.cup', 'jpn.1', 'chn.1', 'ind.1', 'aus.1', 'afc.asian.cup']],
 ['أوروبا', ['uefa.champions', 'uefa.europa', 'uefa.europa.conf', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'por.1', 'ned.1', 'tur.1', 'bel.1', 'sco.1', 'gre.1', 'rus.1', 'sui.1', 'aut.1', 'den.1', 'nor.1', 'swe.1', 'cze.1', 'eng.2', 'esp.2', 'ita.2', 'ger.2', 'fra.2', 'eng.fa', 'eng.league_cup', 'esp.copa_del_rey', 'ita.coppa_italia', 'ger.dfb_pokal', 'fra.coupe_de_france', 'uefa.nations', 'fifa.worldq.uefa', 'por.taca.portugal', 'ned.cup', 'sco.tennents', 'sco.cis', 'eng.trophy', 'eng.charity', 'esp.super_cup', 'ita.super_cup', 'ger.super_cup', 'fra.super_cup', 'uefa.super_cup']],
 ['أمريكا الجنوبية', ['conmebol.libertadores', 'conmebol.sudamericana', 'bra.1', 'arg.1', 'col.1', 'chi.1', 'uru.1', 'arg.copa', 'bra.copa_do_brazil', 'col.copa', 'chi.copa_chi', 'bol.copa']],
 ['أمريكا الشمالية', ['usa.1', 'mex.1', 'usa.open', 'concacaf.champions', 'concacaf.leagues.cup', 'campeones.cup']],
-['عالمية ومنتخبات', ['fifa.world', 'fifa.world.u17', 'fifa.cwc', 'fifa.friendly']]];
+['عالمية ومنتخبات', ['fifa.world', 'fifa.world.u17', 'fifa.cwc', 'fifa.intercontinental_cup', 'fifa.friendly']]];
 let openG = null;
 let grpView = null;
 const LT_FB = 'https://www.facebook.com/profile.php?id=61596525194911';
