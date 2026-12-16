@@ -765,26 +765,33 @@ setInterval(check,1500);
 })();
 ;(function(){
 if(!window.VX)return;
-var EP='https://egypl-api.azurewebsites.net/',LIB='https://library.egyptianproleague.com/',EGY={'egy.1':1,'egy.lc':1},tl=null;
-function tlogos(){return tl||(tl=fetch(EP+'Teams?PageSize=40').then(function(r){return r.json()}).then(function(j){var m={};(j.items||[]).forEach(function(t){if(t&&t.externalId!=null)m[t.externalId]=t.logo?LIB+t.logo:''});return m}).catch(function(){tl=null;return {}}))}
+var EP='https://egypl-api.azurewebsites.net/',LIB='https://library.egyptianproleague.com/',AUTH={'egy.1':1,'egy.lc':3},tl=null,TC={};
+function tlogos(){return tl||(tl=fetch(EP+'Teams?PageSize=40').then(function(r){return r.json()}).then(function(j){var m={};(j.items||[]).forEach(function(t){if(t&&t.externalId!=null)m[String(t.externalId)]={n:t.name||'',l:t.logo?LIB+t.logo:''}});return m}).catch(function(){tl=null;return {}}))}
+function stt(m){var h=(m.matchStatusHistory||[]),s=h.length?h[h.length-1]:null,nam=s?(s.matchStatusName||''):'';
+if(/انتهت|ركلات/.test(nam))return 'finished';
+if(/لم تبدأ|مؤجل|تأجل|ملغ/.test(nam))return 'upcoming';
+return nam?'live':'upcoming';}
 VX.t=async function(s,id){
-if(!EGY[s])return null;
+var a=AUTH[s];if(!a)return null;
+var k=s+'|'+id,c=TC[k];if(c&&Date.now()-c.t<600000)return c.v;
 try{
-var u=function(k){return 'https://webws.365scores.com/web/games/'+k+'/?appTypeId=5&langId=27&timezoneName=Africa%2FCairo&sports=1&competitors='+encodeURIComponent(id)+'&limit=30'};
-var r=await Promise.all([fetch(u('results')).then(function(x){return x.json()}).catch(function(){return null}),fetch(u('fixtures')).then(function(x){return x.json()}).catch(function(){return null}),tlogos()]);
-var lg=r[2]||{},gs=[].concat((r[0]&&r[0].games)||[],(r[1]&&r[1].games)||[]);
-if(!gs.length)return null;
-var seen={},out=[],nm='';
-gs.forEach(function(g){
-if(!g||seen[g.id])return;seen[g.id]=1;
-var st=String(g.statusText||''),h=g.homeCompetitor||{},a=g.awayCompetitor||{};
-var status=/تأجل|ملغا|ألغي/.test(st)?'upcoming':(/انتهت|ركلات/.test(st)?'finished':(g.statusGroup===3?'live':'upcoming'));
-var sc=function(c){return (status!=='upcoming'&&c&&c.score!=null&&c.score>=0)?Number(c.score):null};
-if(!nm){if(String(h.id)===String(id))nm=h.name||'';else if(String(a.id)===String(id))nm=a.name||'';}
-out.push({id:g.id,date:g.startTime,status:status,clock:g.gameTimeDisplay||'',comp:g.competitionDisplayName||'',home:{id:h.id,name:h.name||'?',logo:lg[h.id]||'',score:sc(h),so:null},away:{id:a.id,name:a.name||'?',logo:lg[a.id]||'',score:sc(a),so:null}});
+var lm=await tlogos(),res={},q=[];
+for(var d=-21;d<=7;d++)q.push(d);
+var w=async function(){while(q.length){var dd=q.shift(),dt=new Date(Date.now()+dd*864e5),iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+try{var j=await fetch(EP+'Auth/'+a+'/matches/'+iso).then(function(r){return r.json()});(j||[]).forEach(function(m){if(m&&m.id!=null)res[m.id]=m});}catch(e){} }};
+await Promise.all([w(),w(),w(),w(),w(),w()]);
+var out=[],nm='';
+Object.keys(res).forEach(function(kk){var m=res[kk];
+if(String(m.homeTeamId)!==String(id)&&String(m.awayTeamId)!==String(id))return;
+var ss=stt(m),hid=String(m.homeTeamId),aid=String(m.awayTeamId);
+if(!nm)nm=hid===String(id)?(m.homeTeamName||''):(m.awayTeamName||'');
+out.push({id:m.id,date:m.date,status:ss,clock:'',comp:m.championshipName||'',
+home:{id:m.homeTeamId,name:m.homeTeamName||'?',logo:(lm[hid]||{}).l||'',score:ss==='upcoming'?null:(m.homeScore==null?null:Number(m.homeScore)),so:null},
+away:{id:m.awayTeamId,name:m.awayTeamName||'?',logo:(lm[aid]||{}).l||'',score:ss==='upcoming'?null:(m.awayScore==null?null:Number(m.awayScore)),so:null}});
 });
+if(!out.length)return null;
 out.sort(function(x,y){return new Date(y.date)-new Date(x.date)});
-return {name:nm,logo:lg[id]||'',matches:out};
+var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),v:v};return v;
 }catch(e){return null}
 };
 })();
