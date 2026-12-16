@@ -763,3 +763,28 @@ document.addEventListener('click',function(e){ try{ var b=e.target.closest&&e.ta
 function check(){ if(!want||want==='all')return; if(Date.now()<skip)return; if(active()===want)return; var b=document.querySelector('#vfb button[data-vfb="'+want+'"]'); if(b){ skip=Date.now()+900; b.click() } }
 setInterval(check,1500);
 })();
+;(function(){
+if(!window.VX)return;
+var EP='https://egypl-api.azurewebsites.net/',LIB='https://library.egyptianproleague.com/',EGY={'egy.1':1,'egy.lc':1},tl=null;
+function tlogos(){return tl||(tl=fetch(EP+'Teams?PageSize=40').then(function(r){return r.json()}).then(function(j){var m={};(j.items||[]).forEach(function(t){if(t&&t.externalId!=null)m[t.externalId]=t.logo?LIB+t.logo:''});return m}).catch(function(){tl=null;return {}}))}
+VX.t=async function(s,id){
+if(!EGY[s])return null;
+try{
+var u=function(k){return 'https://webws.365scores.com/web/games/'+k+'/?appTypeId=5&langId=27&timezoneName=Africa%2FCairo&sports=1&competitors='+encodeURIComponent(id)+'&limit=30'};
+var r=await Promise.all([fetch(u('results')).then(function(x){return x.json()}).catch(function(){return null}),fetch(u('fixtures')).then(function(x){return x.json()}).catch(function(){return null}),tlogos()]);
+var lg=r[2]||{},gs=[].concat((r[0]&&r[0].games)||[],(r[1]&&r[1].games)||[]);
+if(!gs.length)return null;
+var seen={},out=[],nm='';
+gs.forEach(function(g){
+if(!g||seen[g.id])return;seen[g.id]=1;
+var st=String(g.statusText||''),h=g.homeCompetitor||{},a=g.awayCompetitor||{};
+var status=/تأجل|ملغا|ألغي/.test(st)?'upcoming':(/انتهت|ركلات/.test(st)?'finished':(g.statusGroup===3?'live':'upcoming'));
+var sc=function(c){return (status!=='upcoming'&&c&&c.score!=null&&c.score>=0)?Number(c.score):null};
+if(!nm){if(String(h.id)===String(id))nm=h.name||'';else if(String(a.id)===String(id))nm=a.name||'';}
+out.push({id:g.id,date:g.startTime,status:status,clock:g.gameTimeDisplay||'',comp:g.competitionDisplayName||'',home:{id:h.id,name:h.name||'?',logo:lg[h.id]||'',score:sc(h),so:null},away:{id:a.id,name:a.name||'?',logo:lg[a.id]||'',score:sc(a),so:null}});
+});
+out.sort(function(x,y){return new Date(y.date)-new Date(x.date)});
+return {name:nm,logo:lg[id]||'',matches:out};
+}catch(e){return null}
+};
+})();
