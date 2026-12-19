@@ -759,9 +759,10 @@ if (!q) { const mrows = rows.filter(d => d.pr < 2); rows.length = 0; rows.push(.
 const tot = rows.reduce((n, d) => n + d.matches.length, 0), LIM = 10; let left = (q || window.SHOWALL || tot <= LIM + 2) ? 1e9 : LIM;
 let part;
 if (window.SHOWALL || q) part = rows.map(d => `<div class="lg">${esc(d.league.name)}</div>${d.matches.map(card).join('')}`).join('');
-else { const LV = d => d.matches.some(m => m.status === "live"), use = rows.some(d => d.pr < 2 || LV(d)) ? rows.filter(d => d.pr < 2 || LV(d)) : rows, LIM2 = 8, grp = []; let used = 0;
+else { const LV = d => d.matches.some(m => m.status === "live"), starRow = rows.find(d => d.league.slug === 'vf.star'), useAll = rows.filter(d => d.league.slug !== 'vf.star'), use = useAll.some(d => d.pr < 2 || LV(d)) ? useAll.filter(d => d.pr < 2 || LV(d)) : useAll, LIM2 = 8, grp = []; let used = 0;
 for (const d of use) { if (used >= LIM2) break; const take = Math.max(1, Math.min(LIM2 - used, d.matches.length)); grp.push({ l: d.league, ms: d.matches.slice(0, take), n: d.matches.length }); used += take; }
-part = grp.length ? `<div class="hh"><span class="hhi">${IC_MATCH}</span><b>المباريات</b><a data-seeall="1">عرض الكل (${tot})</a></div>` + grp.map(g => `<div class="hgrp"><div class="lghd"><span class="lgi">${IC_MATCH}</span><b>${esc(g.l.name)}</b><span class="lgc">${AR_N(g.n)}</span></div>${g.ms.map(card).join('')}</div>`).join('') : ''; }
+const starPart = starRow ? `<div class="hgrp vfstar"><div class="lghd"><span class="lgi">${IC_MATCH}</span><b>أبرز الفرق</b><span class="lgc">${AR_N(starRow.matches.length)}</span></div>${starRow.matches.slice(0, 3).map(card).join('')}</div>` : '';
+part = starPart + (grp.length ? `<div class="hh"><span class="hhi">${IC_MATCH}</span><b>المباريات</b><a data-seeall="1">عرض الكل (${tot})</a></div>` + grp.map(g => `<div class="hgrp"><div class="lghd"><span class="lgi">${IC_MATCH}</span><b>${esc(g.l.name)}</b><span class="lgc">${AR_N(g.n)}</span></div>${g.ms.map(card).join('')}</div>`).join('') : ''); }
 const lsp = liveSmall.length ? liveSmall.map(d => `<div class="lg">${esc(d.league.name)}</div>` + d.matches.filter(m => m.status === 'live').map(card).join('')).join('') : '';
 el.innerHTML = part ||
 `<div class="empty">${q ? 'لا نتائج للبحث' : 'لا توجد مباريات ' + (dayOff === 0 ? 'اليوم' : 'في هذا اليوم')}</div>`;
