@@ -209,6 +209,7 @@ const D = {
 };
 const keys = Object.keys(D).sort((a, b) => b.length - a.length);
 window.LOC = L === 'en' ? 'en-US' : 'ar-EG';
+window.TLOC = L === 'en' ? 'en-US' : 'ar-EG-u-nu-latn';
 const de = document.documentElement;
 const mq = matchMedia('(prefers-color-scheme: light)');
 const applyTheme = () => { const t = localStorage.getItem('varoTheme') || 'dark', eff = t === 'auto' ? (mq.matches ? 'light' : 'dark') : t; de.setAttribute('data-theme', eff); const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = eff === 'light' ? '#f3f4f8' : '#1a1b25'; };
@@ -597,7 +598,7 @@ return t;
 async function trItems(items) { const out = await Promise.all(items.map(async n => ({ ...n, title: await trOne(n.title) }))); try { localStorage.setItem('varo_tr', JSON.stringify(trCache)); } catch (e) { } return out; }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const api = apiFetch;
-const stText = m => m.status === 'live' ? `مباشر ${m.clock}` : m.status === 'finished' ? 'انتهت' : new Date(m.date).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' });
+const stText = m => m.status === 'live' ? `مباشر ${m.clock}` : m.status === 'finished' ? 'انتهت' : new Date(m.date).toLocaleTimeString(TLOC, { hour: 'numeric', minute: '2-digit' });
 const SO = (h, a) => h && a && h.so != null && a.so != null ? `<div class="so">(${a.so} : ${h.so})</div>` : ''; const MM = {};
 const BDG = st => st === 'live' ? '<div class="bdg">مباشر</div>' : (st === 'finished' || st === 'post') ? '<div class="bdg fin">انتهت</div>' : '<div class="bdg pre">لم تبدأ</div>';
 function card(m) {
@@ -789,7 +790,7 @@ function icard(e) {
 const c = e.competitions && e.competitions[0]; if (!c) return ''; const h = c.competitors.find(x => x.homeAway === 'home') || c.competitors[0], a = c.competitors.find(x => x.homeAway === 'away') || c.competitors[1]; if (!h || !a) return '';
 const st = e.status.type.state, up = st === 'pre', cls = st === 'in' ? 'live' : up ? 'upcoming' : 'finished';
 const dt = new Date(e.date), sc = up ? '-' : `${a.score ?? 0} : ${h.score ?? 0}`;
-const tx = st === 'in' ? 'مباشر ' + esc(e.status.type.shortDetail || '') : up ? dt.toLocaleDateString(LOC, { day: 'numeric', month: 'numeric' }) + ' ' + dt.toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' }) : 'انتهت';
+const tx = st === 'in' ? 'مباشر ' + esc(e.status.type.shortDetail || '') : up ? dt.toLocaleDateString(LOC, { day: 'numeric', month: 'numeric' }) + ' ' + dt.toLocaleTimeString(TLOC, { hour: 'numeric', minute: '2-digit' }) : 'انتهت';
 const t = x => `<div class="t"><img src="${esc(x.team.logo || '')}" alt="" onerror="this.style.visibility='hidden'"><span>${esc(x.team.shortDisplayName || x.team.displayName)}</span></div>`;
 return `<div class="m ${cls}" style="cursor:default">${BDG(st === 'in' ? 'live' : up ? 'upcoming' : 'finished')}${t(h)}<div><div class="sc">${sc}</div><div class="st" style="text-align:center">${tx}</div></div>${t(a)}</div>`;
 }
@@ -841,7 +842,7 @@ const now = Date.now(), L = EGHB.filter(m => new Date(m.t).getTime() >= todaySta
 if (!L.length) return '';
 const card = m => { const st = new Date(m.t), fin = m.s != null, live = !fin && now >= st && now < +st + 2 * 3600e3, late = !fin && now >= +st + 2 * 3600e3;
 const sc = fin ? `${m.s[1]} : ${m.s[0]}` : '-';
-const tx = fin ? 'انتهت' : live ? 'جارية الآن' : late ? 'بانتظار النتيجة' : st.toLocaleDateString(LOC, { day: 'numeric', month: 'numeric' }) + ' ' + st.toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' });
+const tx = fin ? 'انتهت' : live ? 'جارية الآن' : late ? 'بانتظار النتيجة' : st.toLocaleDateString(LOC, { day: 'numeric', month: 'numeric' }) + ' ' + st.toLocaleTimeString(TLOC, { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' });
 return `<div class="m ${fin ? 'finished' : live ? 'live' : 'upcoming'}" style="cursor:default;margin-top:8px">${BDG(fin ? 'finished' : live ? 'live' : 'upcoming')}${hbT(m.h)}<div><div class="sc">${sc}</div><div class="st" style="text-align:center">${tx}</div></div>${hbT(m.a)}${m.v ? `<div class="goals" style="text-align:center">${esc(m.v)}</div>` : ''}</div>`; };
 let out = '';
 [0, 1, 2].forEach(k => { const g = L.filter(m => m.sec === k); if (!g.length) return; const lgs = [...new Set(g.map(m => m.lg))];
@@ -898,7 +899,7 @@ const now = Date.now(), L = EGBB.filter(m => new Date(m.t).getTime() >= todaySta
 if (!L.length) return '';
 const card = m => { const st = new Date(m.t), fin = m.s != null, live = !fin && now >= st && now < +st + 2.5 * 3600e3, late = !fin && now >= +st + 2.5 * 3600e3;
 const sc = fin ? `${m.s[1]} : ${m.s[0]}` : '-';
-const tx = fin ? 'انتهت' : live ? 'جارية الآن' : late ? 'بانتظار النتيجة' : st.toLocaleDateString(LOC, { day: 'numeric', month: 'numeric' }) + ' ' + st.toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' });
+const tx = fin ? 'انتهت' : live ? 'جارية الآن' : late ? 'بانتظار النتيجة' : st.toLocaleDateString(LOC, { day: 'numeric', month: 'numeric' }) + ' ' + st.toLocaleTimeString(TLOC, { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' });
 return `<div class="m ${fin ? 'finished' : live ? 'live' : 'upcoming'}" style="cursor:default;margin-top:8px">${BDG(fin ? 'finished' : live ? 'live' : 'upcoming')}${bbT(m.h)}<div><div class="sc">${sc}</div><div class="st" style="text-align:center">${tx}</div></div>${bbT(m.a)}<div class="goals" style="text-align:center">${esc(m.v)}</div></div>`; };
 const lgs = [...new Set(L.map(m => m.lg))].sort((x, y) => (x.includes('سيدات') ? 1 : 0) - (y.includes('سيدات') ? 1 : 0));
 return `<div class="hh"><b>الدوري المصري للسلة</b></div><div style="padding:0 12px">${lgs.map(l => `<div class="hml" style="margin-top:10px">${esc(l)}</div>` + dayGroups(L.filter(m => m.lg === l), card)).join('')}</div><div class="empty" style="font-size:12px;padding:6px">المصدر: الاتحاد المصري لكرة السلة (صفحته على فيسبوك وجدول موقعه الرسمي)</div>`;
@@ -1097,7 +1098,7 @@ main.innerHTML = back + '<div class="empty">جاري التحميل...</div>';
 let c; try { c = await api('/api/club/' + club.slug + '/' + club.id); } catch (e) { main.innerHTML = back + '<div class="empty">تعذر تحميل مباريات الفريق</div>'; return; }
 const L = lgOf(club.slug), up = c.matches.filter(m => m.status !== 'finished').sort((a, b) => new Date(a.date) - new Date(b.date)), dn = c.matches.filter(m => m.status === 'finished').sort((a, b) => new Date(b.date) - new Date(a.date));
 const row = m => { MM[club.slug + '|' + m.id] = MM[club.slug + '|' + m.id] || { ...m, league: club.slug, goals: [] };
-const d = new Date(m.date), ds = d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }), tm = d.toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' });
+const d = new Date(m.date), ds = d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }), tm = d.toLocaleTimeString(TLOC, { hour: 'numeric', minute: '2-digit' });
 const sc = m.status === 'upcoming' ? tm : `${m.away.score ?? 0} : ${m.home.score ?? 0}`;
 const tt = x => `<span class="tm"><img src="${esc(x.logo)}" alt="" onerror="this.style.visibility='hidden'">${String(x.id) === String(club.id) ? '<b>' + esc(x.name) + '</b>' : esc(x.name)}</span>`;
 return `<div class="cr" data-m="${esc(club.slug)}|${esc(m.id)}"><span class="dt">${esc(ds)}<br>${m.status === 'live' ? '<span style="color:var(--red)">● مباشر ' + esc(m.clock) + '</span>' : esc(tm)}</span>${tt(m.home)}<span class="rs">${sc}${SO(m.home, m.away)}</span>${tt(m.away)}</div>`; };
