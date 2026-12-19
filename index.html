@@ -597,7 +597,7 @@ return t;
 async function trItems(items) { const out = await Promise.all(items.map(async n => ({ ...n, title: await trOne(n.title) }))); try { localStorage.setItem('varo_tr', JSON.stringify(trCache)); } catch (e) { } return out; }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const api = apiFetch;
-const stText = m => m.status === 'live' ? `مباشر ${m.clock}` : m.status === 'finished' ? 'انتهت' : new Date(m.date).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+const stText = m => m.status === 'live' ? `مباشر ${m.clock}` : m.status === 'finished' ? 'انتهت' : new Date(m.date).toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' });
 const SO = (h, a) => h && a && h.so != null && a.so != null ? `<div class="so">(${a.so} : ${h.so})</div>` : ''; const MM = {};
 const BDG = st => st === 'live' ? '<div class="bdg">مباشر</div>' : (st === 'finished' || st === 'post') ? '<div class="bdg fin">انتهت</div>' : '<div class="bdg pre">لم تبدأ</div>';
 function card(m) {
@@ -1097,7 +1097,7 @@ main.innerHTML = back + '<div class="empty">جاري التحميل...</div>';
 let c; try { c = await api('/api/club/' + club.slug + '/' + club.id); } catch (e) { main.innerHTML = back + '<div class="empty">تعذر تحميل مباريات الفريق</div>'; return; }
 const L = lgOf(club.slug), up = c.matches.filter(m => m.status !== 'finished').sort((a, b) => new Date(a.date) - new Date(b.date)), dn = c.matches.filter(m => m.status === 'finished').sort((a, b) => new Date(b.date) - new Date(a.date));
 const row = m => { MM[club.slug + '|' + m.id] = MM[club.slug + '|' + m.id] || { ...m, league: club.slug, goals: [] };
-const d = new Date(m.date), ds = d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }), tm = d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+const d = new Date(m.date), ds = d.toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' }), tm = d.toLocaleTimeString(LOC, { hour: 'numeric', minute: '2-digit' });
 const sc = m.status === 'upcoming' ? tm : `${m.away.score ?? 0} : ${m.home.score ?? 0}`;
 const tt = x => `<span class="tm"><img src="${esc(x.logo)}" alt="" onerror="this.style.visibility='hidden'">${String(x.id) === String(club.id) ? '<b>' + esc(x.name) + '</b>' : esc(x.name)}</span>`;
 return `<div class="cr" data-m="${esc(club.slug)}|${esc(m.id)}"><span class="dt">${esc(ds)}<br>${m.status === 'live' ? '<span style="color:var(--red)">● مباشر ' + esc(m.clock) + '</span>' : esc(tm)}</span>${tt(m.home)}<span class="rs">${sc}${SO(m.home, m.away)}</span>${tt(m.away)}</div>`; };
