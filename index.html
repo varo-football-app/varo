@@ -748,7 +748,7 @@ const extra = [];
 rows.forEach(d => { if (EGL(d.league)) d.eg = 1; else { const em = d.matches.filter(isEg); if (em.length) { extra.push({ league: d.league, matches: em, w: Math.min(...em.map(m => W[m.status])), eg: 1 }); d.matches = d.matches.filter(m => !isEg(m)); } if (IMP(d.league)) d.imp = 1; } });
 const RKO = ['eng.1', 'egy.1', 'egy.lc', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'caf.champions', 'caf.confed', 'uefa.champions', 'uefa.europa', 'uefa.europa.conf'];
 rows.push(...extra); rows.forEach(d => { d.pr = d.eg ? 0 : d.imp ? 1 : 2; const _i = RKO.indexOf(d.league.slug); d.rk = d.eg ? 1 : (_i < 0 ? 50 + d.pr : _i); });
-const STAR = m => /برشلونة|ريال مدريد|الأهلي|الزمالك|barcelona|real madrid|al[ -]?ahly|ahly|zamalek/i.test((m.home.name || '') + ' ' + (m.away.name || ''));
+const STAR = m => /برشلونة|ريال مدريد|الأهلي|الزمالك|barcelona|real madrid|al[ -]?ahly|ahly|zamalek|trabzon|طرابزون/i.test((m.home.name || '') + ' ' + (m.away.name || ''));
 const starMs = [], starSeen = new Set();
 rows.forEach(d => { const sm = d.matches.filter(STAR); if (!sm.length) return; d.matches = d.matches.filter(m => !STAR(m)); sm.forEach(m => { const k = m.league + '|' + m.id; if (starSeen.has(k)) return; starSeen.add(k); starMs.push(m); }); });
 if (starMs.length) rows.push({ league: { slug: 'vf.star', name: 'أبرز الفرق' }, matches: starMs, pr: 0, rk: -1, w: Math.min(...starMs.map(m => W[m.status])) });
@@ -1384,4 +1384,4 @@ function say(){if(!tt){tt=document.createElement('div');tt.style.cssText='positi
 function pg(s){hg=1;history.pushState(Object.assign({},s,{g:1,i:1}),'',location.href)}
 saveState=function(){if(busy)return;var o=curO(),s=history.state;if(hg&&s&&!s.ov&&s.i>1&&H(o)&&!H(s.o)){busy=1;setTimeout(function(){busy=0},500);history.go(-(s.i-1));return}return ss.apply(this,arguments)};
 addEventListener('popstate',function(e){var s=e.state;if(!s||s.ov||!H(s.o)||s.g)return;if(s.i===0){if(armed&&Date.now()-armed<2200){armed=0;history.back();return}armed=Date.now();say();pg(s);return}if(hg&&s.i>1){busy=1;setTimeout(function(){busy=0},500);history.go(-(s.i-1))}});
-setTimeout(function(){var s=history.state;if(s&&!s.g&&!s.i&&H(s.o)&&!hg)pg(s)},1500)})();</script><script data-goatcounter="https://varo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+setTimeout(function(){var s=history.state;if(s&&!s.g&&!s.i&&H(s.o)&&!hg)pg(s)},1500)})();</script><script data-goatcounter="https://varo.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script></body></html>
