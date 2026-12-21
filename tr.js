@@ -21,7 +21,7 @@
     var h = Number(p[0]), m = p[1];
     if (isNaN(h)) return '';
     var sfx = h < 12 ? 'ص' : 'م', h12 = h % 12; if (!h12) h12 = 12;
-    return h12 + ':' + m + ' ' + sfx;
+    return h12 + ':' + m + '\u00A0' + sfx;
   }
 
   function card(g) {
