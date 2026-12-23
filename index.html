@@ -737,6 +737,8 @@ window.HN2 = `<div class="hh"><span class="hhi">${IC_LIST}</span><b>آخر ال�
 const a = document.getElementById('hn'), b = document.getElementById('hn2'); if (a && tab === 'matches' && !detail) { a.innerHTML = window.HN1; if (b) b.innerHTML = window.HN2; }
 } catch (e) { }
 }
+const SSC=[{id:'ssc-final-2612',lg:'كأس السوبر السعودي',h:'الأهلي',a:'النصر',t:'2026-12-23T18:00:00+02:00'}];
+function sscRows(target){const now=Date.now(),out=[];SSC.forEach(function(x){const st=new Date(x.t).getTime();if(!sameDay(x.t,target))return;const live=now>=st&&now<st+2.5*3600e3;if(!live&&now>=st+2.5*3600e3&&!x.sc)return;out.push({id:x.id,league:'ksa.super_cup',date:x.t,status:x.sc?'finished':(live?'live':'upcoming'),clock:'',home:{id:'',name:x.h,logo:'',score:x.sc?x.sc[0]:null},away:{id:'',name:x.a,logo:'',score:x.sc?x.sc[1]:null},goals:[]});});return out;}
 function drawList() {
 const el = $('#list'); if (!el) return; const q = norm(searchQ);
 const rows = allDay.filter(d => league === 'all' || d.league.slug === league).map(d => { const lgHit = q && norm(d.league.name).includes(q); return { league: d.league, matches: !q || lgHit ? d.matches : d.matches.filter(m => norm(m.home.name).includes(q) || norm(m.away.name).includes(q)) }; }).filter(d => d.matches.length);
@@ -1143,6 +1145,7 @@ const byLg = new Map();
 parts.flat().forEach(g => { const e = byLg.get(g.league.slug) || { league: g.league, matches: [], ids: new Set() }; g.matches.forEach(m => { if (!e.ids.has(m.id)) { e.ids.add(m.id); e.matches.push(m); } }); byLg.set(g.league.slug, e); });
 const data = [...byLg.values()].map(e => ({ league: e.league, matches: e.matches.sort((a, b) => new Date(a.date) - new Date(b.date)) }));
 lastDay = data.map(d => ({ league: d.league, matches: d.matches.filter(m => sameDay(m.date, target)) })).filter(d => d.matches.length);
+try{const _ssc=sscRows(target);if(_ssc.length)lastDay.push({league:{slug:'ksa.super_cup',name:'كأس السوبر السعودي'},matches:_ssc});}catch(e){}
 allDay = lastDay; chips();
 if (window.SHOWALL) { main.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin:10px 12px"><button class="chip" data-back="1">→ رجوع</button><b style="font-size:17px">كل المباريات</b></div>' + dayBar() + '<div id="list"></div>'; drawList(); return; }
 main.innerHTML = '<div id="hn">' + (window.HN1 || '') + '</div>' + dayBar() + '<div id="list"></div><div id="hn2">' + (window.HN2 || '') + '</div>'; drawList(); homeNews();
@@ -1182,7 +1185,7 @@ const pa = e.target.closest('[data-p]'); if (pa) { e.stopPropagation(); const [i
 const tt = e.target.closest('[data-t]'); if (tt) { e.stopPropagation(); const [slug, id] = tt.dataset.t.split('|'); hist.push({ tab, detail, lg, player, club }); player = null; detail = null; club = { slug, id }; scrollTo(0, 0); return render(); }
 const gp = e.target.closest('[data-grp]'); if (gp) { grpIdx = Number(gp.dataset.grp); return render(); }
 const dd = e.target.closest('[data-day]'); if (dd) { dayOff = Number(dd.dataset.day); return render(); }
-const mm = e.target.closest('[data-m]'); if (mm) { const [slug, id] = mm.dataset.m.split('|'); if (club) { hist.push({ tab, detail, lg, player, club }); club = null; } detail = { slug, id }; scrollTo(0, 0); return render(); }
+const mm = e.target.closest('[data-m]'); if (mm) { const [slug, id] = mm.dataset.m.split('|'); if(String(id).indexOf('ssc-')===0) return; if (club) { hist.push({ tab, detail, lg, player, club }); club = null; } detail = { slug, id }; scrollTo(0, 0); return render(); }
 const gh = e.target.closest('.gh'); if (gh) { openG = openG === gh.dataset.g ? null : gh.dataset.g; return drawLeagues(); }
 const gb = e.target.closest('[data-grpback]'); if (gb) { grpView = null; scrollTo(0, 0); return drawLeagues(); }
 const ga = e.target.closest('[data-grpall]'); if (ga) { grpView = ga.dataset.grpall; scrollTo(0, 0); return drawLeagues(); }
