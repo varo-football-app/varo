@@ -737,7 +737,7 @@ window.HN2 = `<div class="hh"><span class="hhi">${IC_LIST}</span><b>آخر ال�
 const a = document.getElementById('hn'), b = document.getElementById('hn2'); if (a && tab === 'matches' && !detail) { a.innerHTML = window.HN1; if (b) b.innerHTML = window.HN2; }
 } catch (e) { }
 }
-const SSC=[{id:'ssc-final-2612',lg:'كأس السوبر السعودي',h:'الأهلي',a:'النصر',t:'2026-12-23T18:00:00+02:00',al:'https://a.espncdn.com/i/teamlogos/soccer/500/817.png'}];
+const SSC=[{id:'ssc-final-2612',lg:'كأس السوبر السعودي',h:'الأهلي',a:'النصر',t:'2026-12-23T18:00:00+02:00',al:'https://a.espncdn.com/i/teamlogos/soccer/500/817.png',hl:'https://thumb.wikimedia.org/wikipedia/en/thumb/7/70/Al_Ahly_SC_logo.svg/330px-Al_Ahly_SC_logo.svg.png'}];
 function sscRows(target){const now=Date.now(),out=[];SSC.forEach(function(x){const st=new Date(x.t).getTime();if(!sameDay(x.t,target))return;const live=now>=st&&now<st+2.5*3600e3;if(!live&&now>=st+2.5*3600e3&&!x.sc)return;out.push({id:x.id,league:'ksa.super_cup',date:x.t,status:x.sc?'finished':(live?'live':'upcoming'),clock:'',home:{id:'',name:x.h,logo:(x.hl||((typeof BBL!=='undefined'&&BBL&&BBL.ahly)||'')),score:x.sc?x.sc[0]:null},away:{id:'',name:x.a,logo:(x.al||''),score:x.sc?x.sc[1]:null},goals:[]});});return out;}
 function drawList() {
 const el = $('#list'); if (!el) return; const q = norm(searchQ);
