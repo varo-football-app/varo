@@ -842,19 +842,14 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
   // ---- league match row (has coach, stadium, referee, formations) ----
   function leagueRow(id) {
     if (LEAGUE[id]) return Promise.resolve(LEAGUE[id]);
-    var days = [];
-    for (var d = -8; d <= 2; d++) days.push(d);
+    var days = [0, -1, 1, -2, 2, -3, -4, -5, -6, -7, -8];
     var pick = null;
-    function step() {
-      if (pick || !days.length) return Promise.resolve(pick);
-      var off = days.shift();
+    return Promise.all(days.map(function (off) {
       var day = new Date(Date.now() + off * 864e5);
       return jget(EP + 'Auth/1/matches/' + iso(day)).then(function (arr) {
-        (arr || []).forEach(function (m) { if (String(m.id) === String(id)) pick = m; });
-        return step();
-      }).catch(function () { return step(); });
-    }
-    return step().then(function (m) { if (m) LEAGUE[id] = m; return m; });
+        (arr || []).forEach(function (m) { if (String(m.id) === String(id) && !pick) pick = m; });
+      }).catch(function () { });
+    })).then(function () { if (pick) LEAGUE[id] = pick; return pick; });
   }
 
   // ---- 365 game for a league row ----
@@ -958,6 +953,7 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
     });
   }
 
+  var TRIES = {};
   function render() {
     var k = key();
     if (!k) return;
@@ -966,13 +962,19 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
     var main = document.getElementById('main');
     if (!main) return;
     BUSY[k.id] = 1;
+    TRIES[k.id] = (TRIES[k.id] || 0) + 1;
+    var attempt = TRIES[k.id];
     leagueRow(k.id).then(function (row) {
       return Promise.all([Promise.resolve(row), row ? gameFor(row) : Promise.resolve(null)]);
     }).then(function (res) {
       var row = res[0], game = res[1];
       var main2 = document.getElementById('main');
       if (!main2) { BUSY[k.id] = 0; return; }
-      if (!game && !row) { BUSY[k.id] = 0; return; }
+      if (!game && !row) {
+        BUSY[k.id] = 0;
+        if (attempt < 3) setTimeout(function () { MEM[k.id] = 0; render(); }, 4000 * attempt);
+        return;
+      }
       var html = '';
       if (game) html += goalsBlock(game) + lineupBlock(game);
       html += infoBlock(row);
@@ -987,7 +989,10 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
       clearEmpties(main2);
       MEM[k.id] = 1;
       BUSY[k.id] = 0;
-    }).catch(function () { BUSY[k.id] = 0; });
+    }).catch(function () {
+      BUSY[k.id] = 0;
+      if (attempt < 3) setTimeout(function () { render(); }, 4000 * attempt);
+    });
   }
 
   new MutationObserver(function () { try { render(); } catch (e) { } })
