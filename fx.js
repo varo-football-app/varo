@@ -795,3 +795,202 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
 }catch(e){return null}
 };
 })();
+
+/* VARO: Egyptian match enrichment (lineups, goals, venue, referee, coaches)
+   Source: 365Scores public web API + Egyptian Pro League API.
+   Loaded after fx.js; renders only on egy.* match detail pages. */
+(function () {
+  if (window.__EGXR) return; window.__EGXR = 1;
+  var EP = 'https://egypl-api.azurewebsites.net/';
+  var S365 = 'https://webws.365scores.com/web/';
+  var TZ = '&langId=27&timezoneName=Africa/Cairo&appTypeId=5';
+  var MEM = {};           // matchKey -> rendered
+  var LEAGUE = {};        // id -> league match row
+  var GAME = {};          // id -> 365 game
+  var BUSY = {};
+
+  function norm(s) {
+    return String(s || '').toLowerCase()
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/[^a-z\u0621-\u064A0-9]/g, '');
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[<>&"]/g, function (c) {
+      return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c];
+    });
+  }
+  function iso(d) { return d.toISOString().slice(0, 10); }
+  function dmy(d) {
+    var p = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
+    return p(d.getUTCDate()) + '/' + p(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
+  }
+  function jget(u) {
+    return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  function state() {
+    try { return JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) { return null; }
+  }
+  function key() {
+    var st = state();
+    if (!st || !st.detail || !/^egy/.test(st.detail.slug || '')) return null;
+    var id = String(st.detail.id || '').replace(/^epl/, '');
+    if (!/^\d+$/.test(id)) return null;
+    return { slug: st.detail.slug, id: id };
+  }
+
+  // ---- league match row (has coach, stadium, referee, formations) ----
+  function leagueRow(id) {
+    if (LEAGUE[id]) return Promise.resolve(LEAGUE[id]);
+    var days = [];
+    for (var d = -8; d <= 2; d++) days.push(d);
+    var pick = null;
+    function step() {
+      if (pick || !days.length) return Promise.resolve(pick);
+      var off = days.shift();
+      var day = new Date(Date.now() + off * 864e5);
+      return jget(EP + 'Auth/1/matches/' + iso(day)).then(function (arr) {
+        (arr || []).forEach(function (m) { if (String(m.id) === String(id)) pick = m; });
+        return step();
+      }).catch(function () { return step(); });
+    }
+    return step().then(function (m) { if (m) LEAGUE[id] = m; return m; });
+  }
+
+  // ---- 365 game for a league row ----
+  function gameFor(row) {
+    if (!row) return Promise.resolve(null);
+    var day = new Date(row.date + (String(row.date).length <= 18 ? 'Z' : ''));
+    // league API dates are Cairo local without offset: rebuild as Cairo noon
+    var guess = new Date(String(row.date).replace(' ', 'T') + '+02:00');
+    if (!isNaN(guess)) day = guess;
+    var names = [norm(row.homeTeamName), norm(row.awayTeamName)];
+    function scan(offset) {
+      var d = new Date(day.getTime() + offset * 864e5);
+      return jget(S365 + 'games/allscores/?appTypeId=5&langId=27&timezoneName=Africa/Cairo&sports=1&startDate=' + dmy(d) + '&endDate=' + dmy(d))
+        .then(function (j) {
+          var comps = {};
+          (j.competitions || []).forEach(function (c) { comps[c.id] = c; });
+          var comp = null, best = null;
+          (j.games || []).forEach(function (g) {
+            var c = comps[g.competitionId] || {};
+            if (!/مصر|السوبر المصري|كأس مصر/.test((c.name || '') + ' ' + (g.competitionDisplayName || ''))) return;
+            var hn = norm((g.homeCompetitor || {}).name), an = norm((g.awayCompetitor || {}).name);
+            if (hn && an && ((hn === names[0] && an === names[1]) || (hn === names[1] && an === names[0]))) best = g;
+          });
+          return best;
+        }).catch(function () { return null; });
+    }
+    return scan(0).then(function (g) { return g || scan(-1); }).then(function (g) { return g || scan(1); })
+      .then(function (g) { return g ? jget(S365 + 'game/?gameId=' + g.id + TZ) : null; })
+      .then(function (j) { return j && j.game ? j.game : null; });
+  }
+
+  // ---- rendering ----
+  function members(game) {
+    var map = {};
+    (game.members || []).forEach(function (m) { map[String(m.id)] = m; });
+    return map;
+  }
+  function sideOf(game, compId) {
+    var h = game.homeCompetitor, a = game.awayCompetitor;
+    if (String(h.id) === String(compId)) return 'home';
+    if (String(a.id) === String(compId)) return 'away';
+    return '';
+  }
+  function lineupBlock(game) {
+    var mm = members(game), out = '';
+    [['home', game.homeCompetitor], ['away', game.awayCompetitor]].forEach(function (pair) {
+      var c = pair[1], lu = c.lineups || {}, ms = lu.members || [];
+      if (!ms.length) return;
+      var st = ms.filter(function (m) { return (m.statusText || '') === 'Starting' || m.status === 1; });
+      var sub = ms.filter(function (m) { return st.indexOf(m) < 0; });
+      var row = function (m) {
+        var p = mm[String(m.id)] || {};
+        var pos = (m.position && (m.position.name || m.position.shortName)) || '';
+        return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px">' +
+          '<span style="min-width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.08);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">' + esc(p.jerseyNumber || '') + '</span>' +
+          '<span style="font-weight:600">' + esc(p.name || '') + '</span>' +
+          '<span style="margin-inline-start:auto;opacity:.6;font-size:12px">' + esc(pos) + '</span></div>';
+      };
+      out += '<div class="hh" style="margin-top:14px"><b>' + esc(c.name) + (lu.formation ? ' (' + esc(lu.formation) + ')' : '') + '</b></div>' +
+        '<div style="padding:0 12px"><div style="background:var(--card,#1b1e2b);border-radius:12px;padding:4px 12px">' +
+        st.map(row).join('') +
+        (sub.length ? '<div style="padding:10px 0 2px;opacity:.65;font-size:12px">البدلاء</div>' + sub.map(row).join('') : '') +
+        '</div></div>';
+    });
+    return out;
+  }
+  function goalsBlock(game) {
+    var mm = members(game);
+    var evs = (game.events || []).filter(function (e) {
+      var n = ((e.eventType || {}).name) || '';
+      return /هدف|هدف في مرماه|penalty|goal/i.test(n) && !/ملغ|ألغ/i.test(n);
+    });
+    if (!evs.length) return '';
+    var rows = evs.map(function (e) {
+      var p = mm[String(e.playerId)] || {};
+      var side = sideOf(game, e.competitorId);
+      var team = side === 'home' ? game.homeCompetitor.name : side === 'away' ? game.awayCompetitor.name : '';
+      var own = /مرماه/.test(((e.eventType || {}).name) || '');
+      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px">' +
+        '<span style="font-weight:600">' + esc(p.name || '') + (own ? ' (في مرماه)' : '') + '</span>' +
+        '<span style="opacity:.7;font-size:13px">' + esc(e.gameTimeDisplay || '') + ' · ' + esc(team) + '</span></div>';
+    }).join('');
+    return '<div class="hh" style="margin-top:14px"><b>الأهداف</b></div><div style="padding:0 12px"><div style="background:var(--card,#1b1e2b);border-radius:12px;padding:4px 12px">' + rows + '</div></div>';
+  }
+  function infoBlock(row) {
+    if (!row) return '';
+    var items = [];
+    if (row.homeTeamCoachName) items.push(['مدرب ' + row.homeTeamName, row.homeTeamCoachName]);
+    if (row.awayTeamCoachName) items.push(['مدرب ' + row.awayTeamName, row.awayTeamCoachName]);
+    if (!items.length) return '';
+    return '<div class="hh" style="margin-top:14px"><b>المدربون</b></div><div style="padding:0 12px"><div style="background:var(--card,#1b1e2b);border-radius:12px;padding:4px 12px">' +
+      items.map(function (r) {
+        return '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px"><span style="opacity:.65">' + esc(r[0]) + '</span><span style="font-weight:600">' + esc(r[1]) + '</span></div>';
+      }).join('') + '</div></div>';
+  }
+
+  function clearEmpties(root) {
+    [].slice.call(root.querySelectorAll('.empty')).forEach(function (el) {
+      var t = el.textContent || '';
+      if (/التشكيل غير متاح من المصدر|التشكيل لم يُعلن بعد|المصدر لا يوفر أحداث هذه المباراة/.test(t)) el.style.display = 'none';
+    });
+  }
+
+  function render() {
+    var k = key();
+    if (!k) return;
+    if (MEM[k.id]) { return; }
+    if (BUSY[k.id]) return;
+    var main = document.getElementById('main');
+    if (!main) return;
+    BUSY[k.id] = 1;
+    leagueRow(k.id).then(function (row) {
+      return Promise.all([Promise.resolve(row), row ? gameFor(row) : Promise.resolve(null)]);
+    }).then(function (res) {
+      var row = res[0], game = res[1];
+      var main2 = document.getElementById('main');
+      if (!main2) { BUSY[k.id] = 0; return; }
+      if (!game && !row) { BUSY[k.id] = 0; return; }
+      var html = '';
+      if (game) html += goalsBlock(game) + lineupBlock(game);
+      html += infoBlock(row);
+      if (game && game.venue && game.venue.name) {
+        html += '<div class="hh" style="margin-top:14px"><b>الملعب</b></div><div style="padding:0 12px"><div style="background:var(--card,#1b1e2b);border-radius:12px;padding:4px 12px"><div style="padding:9px 0;font-size:14px">' + esc(game.venue.name) + '</div></div></div>';
+      }
+      if (!html) { BUSY[k.id] = 0; return; }
+      var el = document.createElement('div');
+      el.id = 'egx-' + k.id;
+      el.innerHTML = html;
+      main2.appendChild(el);
+      clearEmpties(main2);
+      MEM[k.id] = 1;
+      BUSY[k.id] = 0;
+    }).catch(function () { BUSY[k.id] = 0; });
+  }
+
+  new MutationObserver(function () { try { render(); } catch (e) { } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener('hashchange', function () { setTimeout(render, 400); });
+})();
