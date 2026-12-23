@@ -998,4 +998,7 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
   new MutationObserver(function () { try { render(); } catch (e) { } })
     .observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener('hashchange', function () { setTimeout(render, 400); });
+  window.addEventListener('popstate', function () { setTimeout(render, 600); });
+  setTimeout(render, 600);
+  setInterval(function () { try { render(); } catch (e) { } }, 2500);
 })();
