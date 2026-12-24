@@ -805,6 +805,7 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
   var S365 = 'https://webws.365scores.com/web/';
   var TZ = '&langId=27&timezoneName=Africa/Cairo&appTypeId=5';
   var MEM = {};           // matchKey -> rendered
+  var CACHE = {};         // matchKey -> rendered html (restored after a re-render)
   var LEAGUE = {};        // id -> league match row
   var GAME = {};          // id -> 365 game
   var BUSY = {};
@@ -946,10 +947,12 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
       }).join('') + '</div></div>';
   }
 
-  function clearEmpties(root) {
+  function clearEmpties(root, hasLineup, hasGoals) {
     [].slice.call(root.querySelectorAll('.empty')).forEach(function (el) {
       var t = el.textContent || '';
-      if (/التشكيل غير متاح من المصدر|التشكيل لم يُعلن بعد|المصدر لا يوفر أحداث هذه المباراة/.test(t)) el.style.display = 'none';
+      var lineupMsg = /التشكيل غير متاح من المصدر|التشكيل لم يُعلن بعد/.test(t);
+      var eventsMsg = /المصدر لا يوفر أحداث هذه المباراة/.test(t);
+      if ((lineupMsg && hasLineup) || (eventsMsg && hasGoals)) el.style.display = 'none';
     });
   }
 
@@ -957,10 +960,19 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
   function render() {
     var k = key();
     if (!k) return;
-    if (MEM[k.id]) { return; }
     if (BUSY[k.id]) return;
     var main = document.getElementById('main');
     if (!main) return;
+    if (CACHE[k.id] != null) {
+      if (!document.getElementById('egx-' + k.id)) {
+        var elc = document.createElement('div');
+        elc.id = 'egx-' + k.id;
+        elc.innerHTML = CACHE[k.id];
+        main.appendChild(elc);
+        clearEmpties(main, CACHE['L' + k.id] === 1, CACHE['G' + k.id] === 1);
+      }
+      return;
+    }
     BUSY[k.id] = 1;
     TRIES[k.id] = (TRIES[k.id] || 0) + 1;
     var attempt = TRIES[k.id];
@@ -975,9 +987,9 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
         if (attempt < 3) setTimeout(function () { MEM[k.id] = 0; render(); }, 4000 * attempt);
         return;
       }
-      var html = '';
-      if (game) html += goalsBlock(game) + lineupBlock(game);
-      html += infoBlock(row);
+      var gHtml = game ? goalsBlock(game) : '';
+      var lHtml = game ? lineupBlock(game) : '';
+      var html = gHtml + lHtml + infoBlock(row);
       if (game && game.venue && game.venue.name) {
         html += '<div class="hh" style="margin-top:14px"><b>الملعب</b></div><div style="padding:0 12px"><div style="background:var(--card,#1b1e2b);border-radius:12px;padding:4px 12px"><div style="padding:9px 0;font-size:14px">' + esc(game.venue.name) + '</div></div></div>';
       }
@@ -986,8 +998,8 @@ var v={name:nm,logo:(lm[String(id)]||{}).l||'',matches:out};TC[k]={t:Date.now(),
       el.id = 'egx-' + k.id;
       el.innerHTML = html;
       main2.appendChild(el);
-      clearEmpties(main2);
-      MEM[k.id] = 1;
+      clearEmpties(main2, !!lHtml, !!gHtml);
+      CACHE[k.id] = html; CACHE['L' + k.id] = lHtml ? 1 : 0; CACHE['G' + k.id] = gHtml ? 1 : 0;
       BUSY[k.id] = 0;
     }).catch(function () {
       BUSY[k.id] = 0;
