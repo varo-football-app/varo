@@ -146,6 +146,8 @@ def gen(url, src, grp, pref, cat=""):
     print(src, len(out), file=sys.stderr)
     return out
 ah = ahly(); zm = items("https://www.zamaleksc.com/feed.xml", "نادي الزمالك (الموقع الرسمي)", "zamalek")
+NONFOOT_IDS = {"s02bd9c4c83", "s9a34ae239c", "n79bfac54d236", "r-jets-patriots-2712"}  # app is football only
+NF_RE = re.compile(r'\b(cricket|wickets?|innings|bowler|batsman|batting|test match|ODI|T20|Ashes|stumps|NFL|quarterback|touchdown|Super Bowl|NBA|WNBA|basketball|hoops|dunk|three-pointer|MLB|baseball|pitcher|home run|golf|putt|birdie|tennis|Wimbledon|darts|nine darter|Ally Pally|rugby|Formula One|Grand Prix|boxing|heavyweight|welterweight|UFC|snooker|marathon|handball|volleyball|netball|NHL|ice hockey)\b|كريكيت|كرة السلة|السلة|بيسبول|كرة القدم الأمريكية|الغولف|التنس|الإسكواش|الاسكواش|الكرة الطائرة|كرة الطائرة|سيدات الطائرة|طائرة سيدات|طائرة رجال|كرة اليد|الهوكي|الملاكمة|المصارعة|ألعاب القوى|الماراثون|الفورمولا|رفع الأثقال|الشطرنج|البلياردو|السنوكر|الجودو|التايكوندو|الكاراتيه|الجمباز|الفروسية|السباحة', re.I)
 IL_RE = re.compile(r'hapoel|maccabi|beitar|israel|sakhnin|هبوعيل|هابويل|مكابي|ميكابي|بيتار|إسرائيل|اسرائيل|سخنين', re.I)
 cand = []
 for x in mix(ah[:12], zm[:20]):
@@ -164,6 +166,8 @@ RES_RE = re.compile(r"\b(beat|beats|win over|wins|win for|first win|heavy win|cr
 cand = dedupe2(cand)
 cand = [c for c in cand if not RES_RE.search(c['src_title'])]
 cand = [c for c in cand if not IL_RE.search(c['src_title'] + ' ' + c['text'])]
+cand = [c for c in cand if not NF_RE.search(c['src_title'] + ' ' + (c.get('text') or '')[:300])]
+cand = [c for c in cand if c['id'] not in NONFOOT_IDS]
 _cut = (_dt.datetime.utcnow() - _dt.timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
 cand = [c for c in cand if c.get("ts") and c["ts"] >= _cut]
 LU_RE = re.compile(r"قائمة|تشكيل|starting|line-?up|squad|team news|matchday squad|bench|دكة", re.I)
@@ -192,7 +196,7 @@ try:
     for _g in ("egypt", "world"):
         _have = {x["id"] for x in res[_g]} | {x["title"] for x in res[_g]}
         for x in _o.get(_g, []):
-            if x["id"] in _have or x["title"] in _have or not x.get("ts") or x["ts"] < _cut or IL_RE.search(x["title"] + " " + x["body"]): continue
+            if x["id"] in _have or x["title"] in _have or not x.get("ts") or x["ts"] < _cut or IL_RE.search(x["title"] + " " + x["body"]) or NF_RE.search(x["title"] + " " + x["body"]) or x["id"] in NONFOOT_IDS: continue
             res[_g].append(x)
         res[_g].sort(key=lambda x: x["ts"], reverse=True)
 except Exception as e:
