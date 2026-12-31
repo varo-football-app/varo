@@ -316,6 +316,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script>const LEAGUES = [
 { slug: 'egy.1', name: 'الدوري المصري', src: 'tsdb', tsdbId: '4829' },
 { slug: 'egy.lc', name: 'كأس عاصمة مصر', src: 'tsdb', tsdbId: '5185', cup: 1 },
+{ slug: 'egy.cup', name: 'كأس مصر', src: 's365', comp: 553, cup: 1 },
 { slug: 'uae.1', name: 'دوري المحترفين الإماراتي', src: 'tm', tm: 'UAE1' },
 { slug: 'qat.1', name: 'دوري نجوم قطر', src: 'tm', tm: 'QSL' },
 { slug: 'mar.1', name: 'البطولة المغربية (البطولة برو)', src: 'tm', tm: 'MAR1' },
@@ -448,6 +449,20 @@ function sortMatches(list) {
 const w = { live: 0, upcoming: 1, finished: 2 };
 return [...list].sort((a, b) => w[a.status] - w[b.status] || new Date(a.date) - new Date(b.date));
 }
+function normalizeS365(json, league) {
+const games = ((json && json.games) || []).filter(g => !(isIL((g.homeCompetitor || {}).name) || isIL((g.awayCompetitor || {}).name)));
+const logo = c => c && c.id ? 'https://imagecache.365scores.com/image/upload/f_png,w_36,h_36,c_limit,q_auto:eco/v1/Competitors/' + c.id : '';
+const sc = v => (v === null || v === undefined || v < 0) ? null : Number(v);
+const out = games.map(g => {
+const sg = g.statusGroup, hc = g.homeCompetitor || {}, ac = g.awayCompetitor || {};
+const st = sg === 3 ? 'live' : sg === 4 ? 'finished' : 'upcoming';
+return { id: 's365-' + g.id, league, date: g.startTime, status: st, clock: '', detail: g.statusText || '',
+home: { name: hc.name || '?', logo: logo(hc), score: sc(hc.score), id: hc.id },
+away: { name: ac.name || '?', logo: logo(ac), score: sc(ac.score), id: ac.id }, goals: [] };
+});
+const fin = out.filter(m => m.status === 'finished').sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 14);
+return out.filter(m => m.status !== 'finished').concat(fin);
+}
 function normalizeTsdbEvents(json, league) {
 return ((json && json.events) || []).map(e => {
 const played = e.intHomeScore !== null && e.intHomeScore !== undefined;
@@ -489,7 +504,8 @@ const B='https://site.api.espn.com/apis',TS='https://www.thesportsdb.com/api/v1/
 const EGY_NEWS=['eng.1','esp.1','fra.1','ger.1','ita.1','tur.1','ksa.1','ned.1','por.1','eng.2','fifa.worldq.caf','caf.nations'];
 const get=async u=>{const H=[u,u.startsWith('https://site.api.espn.com/apis/')?u.replace('site.api.espn.com','site.web.api.espn.com'):u];let er;for(let i=0;i<2;i++){try{const r=await fetch(H[i]);if(r.status===404)throw new Error(404);if(!r.ok)throw new Error(r.status);return await r.json();}catch(e){er=e;if(String(e.message)==='404')break;if(i<1)await new Promise(z=>setTimeout(z,400));}}throw er;};
 const lgOf=s=>LEAGUES.find(l=>l.slug===s);
-async function matchesOf(s,q){const l=lgOf(s);if(!l)throw new Error('bad');if(window.VX){const x=await VX.m(s,q);if(x)return x}
+async function matchesOf(s,q){const l=lgOf(s);if(!l)throw new Error('bad');if(window.VX){const x=await VX.m(s,q);if(x)return x}if(l.src==='s365'){const C=l.comp;const U=['https://webws.365scores.com/web/games/fixtures/?appTypeId=5&langId=27&timezoneName=Africa/Cairo&competitions='+C,'https://webws.365scores.com/web/games/results/?appTypeId=5&langId=27&timezoneName=Africa/Cairo&competitions='+C];const r=await Promise.allSettled(U.map(u=>get(u)));return sortMatches(r.flatMap(x=>x.status==='fulfilled'?normalizeS365(x.value,s):[]));}
+
 if(l.src==='tm')return [];
 if(l.src==='tsdb'){const U=l.cup?[1,2,3,4,5,6].map(n=>'eventsround.php?id='+l.tsdbId+'&r='+n+'&s=2026-2027').concat('eventsnextleague.php?id='+l.tsdbId):['eventspastleague.php?id='+l.tsdbId,'eventsnextleague.php?id='+l.tsdbId];const r=await Promise.allSettled(U.map(u=>get(TS+u)));const sn=new Set();return sortMatches(r.flatMap(x=>x.status==='fulfilled'?normalizeTsdbEvents(x.value,s):[]).filter(m=>!sn.has(m.id)&&sn.add(m.id)));}
 return sortMatches(normalizeScoreboard(await get(B+'/site/v2/sports/soccer/'+s+'/scoreboard'+(q?'?dates='+q:'')),s));}
