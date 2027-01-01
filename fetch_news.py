@@ -188,7 +188,7 @@ seen_t = set()
 for c in cand:
     r = rw.get(c["id"])
     if not r: continue
-    if r.get("_s") and r["_s"] != c["src_title"]: continue
+    if not r.get("_s") or r["_s"] != c["src_title"]: continue  # no _s = unverifiable rewrite, skip
     if r["t"] in seen_t: continue
     seen_t.add(r["t"])
     res[c["grp"]].append({"id": c["id"], "title": r["t"], "body": r["b"], "image": c["image"], "source": c["source"], "cat": c.get("cat", ""), "ts": c["ts"]})
