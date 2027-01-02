@@ -224,6 +224,7 @@ try:
         _have = {x["id"] for x in res[_g]} | {x["title"] for x in res[_g]}
         for x in _o.get(_g, []):
             if x["id"] in _have or x["title"] in _have or not x.get("ts") or x["ts"] < _cut or IL_RE.search(x["title"] + " " + x["body"]) or NF_RE.search(x["title"] + " " + x["body"]) or x["id"] in NONFOOT_IDS: continue
+            if not x.get("image"): x["image"] = FALLBACK_IMG
             res[_g].append(x)
         res[_g].sort(key=lambda x: x["ts"], reverse=True)
 except Exception as e:
