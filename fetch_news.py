@@ -145,10 +145,34 @@ def gen(url, src, grp, pref, cat=""):
         out.append({"id": pref + hashlib.md5(l.encode()).hexdigest()[:10], "src_title": ti, "text": d[:600], "image": img, "source": src, "cat": cat, "grp": grp, "ts": pubts(it.findtext("pubDate")) or arts(it.findtext("pubDate"))})
     print(src, len(out), file=sys.stderr)
     return out
+GN_SUF = (" - FilGoal", " - في الجول", " - يلا كورة", " - يلاكورة", " - Yallakora", " - اليوم السابع")
+EG_RE = re.compile(r"الأهلي|الزمالك|بيراميدز|منتخب مصر|الدوري المصري|اتحاد الكرة|المقاولون|إنبي|سموحة|المصري البورسعيدي|فيوتشر|الجونة|الإسماعيلي|الاسماعيلي|سيراميكا|بتروجت|طلائع الجيش|وادي دجلة|أسوان|غزل المحلة|البنك الأهلي|زد|مصر المقاصة|كأس مصر|السوبر المصري|حرس الحدود|الاتحاد السكندري")
+def gnews(dom, pref):
+    """Read-only discovery feed (Google News RSS scoped to one site).
+    Titles and dates only: the article text is read separately before any rewrite."""
+    out = []
+    u = "https://news.google.com/rss/search?q=" + urllib.parse.quote("site:" + dom) + "&hl=ar&gl=EG&ceid=EG:ar"
+    try:
+        t = get(u).strip()
+        t = t.split("</rss>")[0] + "</rss>"
+        root = ET.fromstring(t)
+    except Exception as e:
+        print("FAIL gnews", dom, e, file=sys.stderr); return out
+    for it in root.iter("item"):
+        ti = clean(it.findtext("title"))
+        for suf in GN_SUF:
+            if ti.endswith(suf): ti = ti[: -len(suf)].strip()
+        l = (it.findtext("link") or "").strip()
+        if not (ti and l): continue
+        if re.search(r"Predictions|Q&A|quiz|podcast|live:|Live:|LIVE|Watch:|Highlights|مباشر", ti): continue
+        out.append({"id": pref + hashlib.md5(ti.encode("utf-8")).hexdigest()[:10], "src_title": ti, "text": "", "image": "", "source": "وسائل إعلام", "cat": "", "grp": ("egypt" if EG_RE.search(ti) else "world"), "ts": pubts(it.findtext("pubDate")) or arts(it.findtext("pubDate"))})
+    print("gnews", dom, len(out), file=sys.stderr)
+    return out
 ah = ahly(); zm = items("https://www.zamaleksc.com/feed.xml", "نادي الزمالك (الموقع الرسمي)", "zamalek")
 NONFOOT_IDS = {"s02bd9c4c83", "s9a34ae239c", "n79bfac54d236", "r-jets-patriots-2712"}  # app is football only
 NF_RE = re.compile(r'\b(cricket|wickets?|innings|bowler|batsman|batting|test match|ODI|T20|Ashes|stumps|NFL|quarterback|touchdown|Super Bowl|NBA|WNBA|basketball|hoops|dunk|three-pointer|MLB|baseball|pitcher|home run|golf|putt|birdie|tennis|Wimbledon|darts|nine darter|Ally Pally|rugby|Formula One|Grand Prix|boxing|heavyweight|welterweight|UFC|snooker|marathon|handball|volleyball|netball|NHL|ice hockey)\b|كريكيت|كرة السلة|السلة|بيسبول|كرة القدم الأمريكية|الغولف|التنس|الإسكواش|الاسكواش|الكرة الطائرة|كرة الطائرة|سيدات الطائرة|طائرة سيدات|طائرة رجال|كرة اليد|الهوكي|الملاكمة|المصارعة|ألعاب القوى|الماراثون|الفورمولا|رفع الأثقال|الشطرنج|البلياردو|السنوكر|الجودو|التايكوندو|الكاراتيه|الجمباز|الفروسية|السباحة', re.I)
 IL_RE = re.compile(r'hapoel|maccabi|beitar|israel|sakhnin|هبوعيل|هابويل|مكابي|ميكابي|بيتار|إسرائيل|اسرائيل|سخنين', re.I)
+FALLBACK_IMG = "https://varo-football-app.github.io/varo/1-icon-192.png"
 cand = []
 for x in mix(ah[:12], zm[:20]):
     _t = x["summary"] or ahly_text(x["url"])
@@ -160,6 +184,8 @@ for x in espn()[:120]:
 cand += sky()
 for _u, _s, _g, _p in [("https://www.skysports.com/rss/12040", "Sky Sports", "world", "s"), ("https://www.skysports.com/rss/12691", "Sky Sports", "world", "s"), ("https://www.skysports.com/rss/12098", "Sky Sports", "world", "s"), ("https://feeds.bbci.co.uk/sport/football/rss.xml", "BBC Sport", "world", "b"), ("https://feeds.bbci.co.uk/sport/tennis/rss.xml", "BBC Sport", "world", "b"), ("https://feeds.bbci.co.uk/sport/basketball/rss.xml", "BBC Sport", "world", "b"), ("https://www.youm7.com/rss/SectionRss?SectionID=298", "اليوم السابع", "egypt", "y"), ("https://www.youm7.com/rss/SectionRss?SectionID=97", "اليوم السابع", "egypt", "y")]:
     cand += gen(_u, _s, _g, _p)
+cand += gnews("filgoal.com", "f")
+cand += gnews("yallakora.com", "y")
 if len(cand) < 5:
     print("too few candidates, keeping old file", file=sys.stderr); sys.exit(0)
 RES_RE = re.compile(r"\b(beat|beats|win over|wins|win for|first win|heavy win|cruise|rally to|comeback win|draw|draws|held|defeat|thrash|stun|stuns|hit .* past|straight win|victory)\b|يتغلب|يهزم|يفوز|فوز|يتعادل|تعادل|يكتسح|يحسم|يقلب|يخسر|هزيمة|يتأهل|يتأهلن|يحصد|ذهبيات|ذهبية|قلب|يقود عودة", re.I)
@@ -191,7 +217,7 @@ for c in cand:
     if not r.get("_s") or r["_s"] != c["src_title"]: continue  # no _s = unverifiable rewrite, skip
     if r["t"] in seen_t: continue
     seen_t.add(r["t"])
-    res[c["grp"]].append({"id": c["id"], "title": r["t"], "body": r["b"], "image": c["image"], "source": c["source"], "cat": c.get("cat", ""), "ts": c["ts"]})
+    res[c["grp"]].append({"id": c["id"], "title": r["t"], "body": r["b"], "image": r.get("_img") or c["image"] or FALLBACK_IMG, "source": c["source"], "cat": c.get("cat", ""), "ts": c["ts"]})
 try:
     _o = json.load(open("news.json", encoding="utf-8"))
     for _g in ("egypt", "world"):
